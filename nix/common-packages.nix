@@ -24,6 +24,7 @@ with pkgs; [
     zls
     codex
     redis
+    delta
     bash
     tailscale
     ];

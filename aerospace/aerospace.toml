@@ -1,78 +1,83 @@
-config-version = 2
-start-at-login = false
-auto-reload-config = true
+config-version = 2                         # AeroSpace configuration schema version.
+start-at-login = false                      # Do not use AeroSpace's own login startup; nix-darwin launches it.
+auto-reload-config = true                   # Reload this file automatically after saving it.
 
-gaps.inner.horizontal = 3
-gaps.inner.vertical   = 3
-gaps.outer.left       = 5
-gaps.outer.bottom     = 5
-gaps.outer.top        = 5
-gaps.outer.right      = 5
+gaps.inner.horizontal = 10                  # Horizontal gap between tiled windows.
+gaps.inner.vertical   = 10                  # Vertical gap between tiled windows.
+gaps.outer.left       = 0                   # No extra gap on the left monitor edge.
+gaps.outer.bottom     = 0                   # No extra gap on the bottom monitor edge.
+gaps.outer.top        = 32                  # Reserve space for Sketchybar's 32px top bar.
+gaps.outer.right      = 0                   # No extra gap on the right monitor edge.
 
-on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center'] # Move the mouse near the focused monitor after monitor changes.
 
-persistent-workspaces = ["1","2","3","4","5","6","7","8","9","10"]
+persistent-workspaces = ["1","2","3","4","5","6","7","8","9","10"] # Keep workspaces 1-10 alive even when empty.
 
-[mode.main.binding]
-# ---- focus (hyprland-style: h/l left/right, arrows up/down) ----
-cmd-h = 'focus left'
-cmd-l = 'focus right'
-cmd-down = 'focus down'
-cmd-up = 'focus up'
+[mode.main.binding]                         # Normal mode: active while using everyday shortcuts.
 
-# ---- move ----
-cmd-shift-h = 'move left'
-cmd-shift-j = 'move down'
-cmd-shift-k = 'move up'
-cmd-shift-l = 'move right'
+# ---- focus: change the focused window without moving it ----
+cmd-h = 'focus left'                        # Focus the nearest window to the left.
+cmd-l = 'focus right'                       # Focus the nearest window to the right.
+cmd-down = 'focus down'                     # Focus the nearest window below.
+cmd-up = 'focus up'                         # Focus the nearest window above.
+
+# ---- move: move the focused window within the tiling tree ----
+cmd-shift-h = 'move left'                   # Move the focused window left.
+cmd-shift-j = 'move down'                   # Move the focused window down.
+cmd-shift-k = 'move up'                     # Move the focused window up.
+cmd-shift-l = 'move right'                  # Move the focused window right.
 
 # ---- resize ----
-cmd-minus = 'resize smart -50'
-cmd-equal = 'resize smart +50'
+cmd-minus = 'resize smart -50'               # Make the focused window smaller by 50 points.
+cmd-equal = 'resize smart +50'               # Make the focused window larger by 50 points.
 
 # ---- window actions ----
-cmd-w = 'close'
-cmd-m = 'fullscreen'
-cmd-shift-v = 'layout floating tiling'
-cmd-v = 'layout tiles horizontal vertical'
+cmd-w = 'close'                             # Close the focused window.
+cmd-m = 'fullscreen --no-outer-gaps'        # AeroSpace fullscreen; remove outer gaps, without native macOS fullscreen.
+cmd-shift-v = 'layout floating tiling'      # Toggle the focused window between floating and tiled layouts.
+cmd-v = 'layout tiles horizontal vertical'  # Use tiled layout; if already tiled, toggle orientation.
 
-# ---- launch ----
-cmd-enter = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitty'
-cmd-space = 'exec-and-forget /Applications/Raycast.app/Contents/MacOS/Raycast'
+# ---- launch applications ----
+cmd-enter = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitty' # Launch Kitty without blocking AeroSpace.
+cmd-space = 'exec-and-forget open -a Raycast'                              # Activate the existing Raycast app.
 
-# ---- workspaces (hyprland-style: j/k cycle, 1-0 direct) ----
-cmd-j = 'workspace --wrap-around prev'
-cmd-k = 'workspace --wrap-around next'
-cmd-leftSquareBracket  = 'workspace --wrap-around prev'
-cmd-rightSquareBracket = 'workspace --wrap-around next'
-cmd-semicolon = 'workspace-back-and-forth'
-cmd-1 = ['workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-2 = ['workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-3 = ['workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-4 = ['workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-5 = ['workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-6 = ['workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-7 = ['workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-8 = ['workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-9 = ['workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-0 = ['workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-1 = ['move-node-to-workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-2 = ['move-node-to-workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-3 = ['move-node-to-workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-4 = ['move-node-to-workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-5 = ['move-node-to-workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-6 = ['move-node-to-workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-7 = ['move-node-to-workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-8 = ['move-node-to-workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-9 = ['move-node-to-workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
-cmd-shift-0 = ['move-node-to-workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+# ---- workspaces: Cmd+J/K matches the Hyprland workspace-cycle behavior ----
+cmd-j = 'workspace --wrap-around prev'       # Switch to the previous workspace; wrap from 1 to 10.
+cmd-k = 'workspace --wrap-around next'       # Switch to the next workspace; wrap from 10 to 1.
+cmd-leftSquareBracket  = 'workspace --wrap-around prev' # Alternative previous-workspace shortcut.
+cmd-rightSquareBracket = 'workspace --wrap-around next' # Alternative next-workspace shortcut.
+cmd-semicolon = 'workspace-back-and-forth'   # Return to the previously focused workspace.
 
-# ---- layout / service ----
-cmd-slash = 'layout tiles horizontal vertical'
-cmd-shift-slash = 'mode service'
+# Cmd+number switches directly to a workspace; the second command refreshes Sketchybar.
+cmd-1 = ['workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 1.
+cmd-2 = ['workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 2.
+cmd-3 = ['workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 3.
+cmd-4 = ['workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 4.
+cmd-5 = ['workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 5.
+cmd-6 = ['workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 6.
+cmd-7 = ['workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 7.
+cmd-8 = ['workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 8.
+cmd-9 = ['workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 9.
+cmd-0 = ['workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']  # Cmd+0 switches to workspace 10.
 
-[mode.service.binding]
-esc       = ['reload-config', 'mode main']
-r         = ['flatten-workspace-tree', 'mode main']
-f         = ['layout floating tiling', 'mode main']
-backspace = ['close-all-windows-but-current', 'mode main']
+# Cmd+Shift+number moves the focused window to a workspace and follows it.
+cmd-shift-1 = ['move-node-to-workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 1.
+cmd-shift-2 = ['move-node-to-workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 2.
+cmd-shift-3 = ['move-node-to-workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 3.
+cmd-shift-4 = ['move-node-to-workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 4.
+cmd-shift-5 = ['move-node-to-workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 5.
+cmd-shift-6 = ['move-node-to-workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 6.
+cmd-shift-7 = ['move-node-to-workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 7.
+cmd-shift-8 = ['move-node-to-workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 8.
+cmd-shift-9 = ['move-node-to-workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 9.
+cmd-shift-0 = ['move-node-to-workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']  # Move window to workspace 10.
+
+# ---- layout / service mode ----
+cmd-slash = 'layout tiles horizontal vertical' # Toggle between horizontal and vertical tiled orientation.
+cmd-shift-slash = 'mode service'              # Enter the maintenance/service mode.
+
+[mode.service.binding]                        # Less frequently used maintenance commands.
+esc       = ['reload-config', 'mode main']    # Reload this config and return to normal mode.
+r         = ['flatten-workspace-tree', 'mode main'] # Flatten nested containers and return to normal mode.
+f         = ['layout floating tiling', 'mode main'] # Toggle floating/tiled mode and return to normal mode.
+backspace = ['close-all-windows-but-current', 'mode main'] # Keep only the focused window and return to normal mode.

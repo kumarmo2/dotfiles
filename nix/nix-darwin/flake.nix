@@ -46,6 +46,10 @@
 
       system.activationScripts.postActivation.text = ''
           dscl . -create /Users/kumarmo2 UserShell /run/current-system/sw/bin/fish
+
+          sudo -u kumarmo2 defaults write com.apple.loginwindow TALLogoutSavesState -bool false
+          sudo -u kumarmo2 defaults write com.apple.loginwindow LoginwindowLaunchesRelaunchApps -bool false
+          sudo -u kumarmo2 defaults write NSGlobalDomain NSQuitAlwaysKeepsWindows -bool false
           '';
 
       nix.extraOptions = ''

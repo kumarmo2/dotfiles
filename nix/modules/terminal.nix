@@ -16,5 +16,8 @@
         btop
         fzf
         ripgrep
+        jq
+        delta
+        bash
     ];
 }

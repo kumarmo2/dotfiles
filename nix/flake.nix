@@ -19,7 +19,8 @@
 	specialArgs = { inherit inputs; };
         modules = [ ./configuration.nix kmonad.nixosModules.default 
         ./modules/dev.nix 
-        ./modules/terminal.nix ];
+        ./modules/terminal.nix 
+        ];
     };  
   };
 }

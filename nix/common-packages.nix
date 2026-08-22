@@ -24,5 +24,6 @@ with pkgs; [
     zls
     codex
     redis
-    ]
-
+    bash
+    ];
+}

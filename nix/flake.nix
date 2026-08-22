@@ -17,7 +17,9 @@
   outputs = { nixpkgs, kmonad, ... } @ inputs : {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
 	specialArgs = { inherit inputs; };
-        modules = [ ./configuration.nix kmonad.nixosModules.default ];
+        modules = [ ./configuration.nix kmonad.nixosModules.default 
+        ./modules/dev.nix 
+        ./modules/terminal.nix ];
     };  
   };
 }

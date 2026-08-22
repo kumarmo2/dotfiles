@@ -86,34 +86,17 @@
 
 
   environment.systemPackages = with pkgs; [
-     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
      wget
-     starship
-     zoxide
-     fastfetch
-     tmuxifier
-     lazygit
-     git
-     eza
-     fish
-     neovim
-     btop
-     fzf
-     ripgrep
-     kitty
      hyprpolkitagent
      kmonad
      firefox
      rofi
      acpi
-     trash-cli
-     tealdeer
      vesktop
-     fd
      quickshell
      pkgs.kdePackages.dolphin
      vscodium
-     tmux ] ++ [inputs.zenBrowser.packages.${pkgs.stdenv.hostPlatform.system}.default];
+     ] ++ [inputs.zenBrowser.packages.${pkgs.stdenv.hostPlatform.system}.default];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.

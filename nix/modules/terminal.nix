@@ -1,6 +1,7 @@
 {pkgs, ...}: {
-    enviroment.systemPackages = with pkgs; [
+    environment.systemPackages = with pkgs; [
         kitty
+        tmux
         fd
         starship
         fastfetch

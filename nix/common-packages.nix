@@ -25,5 +25,6 @@ with pkgs; [
     codex
     redis
     bash
+    tailscale
     ];
 }

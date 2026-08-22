@@ -35,7 +35,7 @@ cmd-equal = 'resize smart +50'               # Make the focused window larger by
 cmd-w = 'close'                             # Close the focused window.
 cmd-m = 'fullscreen --no-outer-gaps'        # AeroSpace fullscreen; remove outer gaps, without native macOS fullscreen.
 cmd-shift-v = 'layout floating tiling'      # Toggle the focused window between floating and tiled layouts.
-cmd-v = 'layout tiles horizontal vertical'  # Use tiled layout; if already tiled, toggle orientation.
+# cmd-v = 'layout tiles horizontal vertical'  # Use tiled layout; if already tiled, toggle orientation.
 
 # ---- launch applications ----
 cmd-enter = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitty' # Launch Kitty without blocking AeroSpace.

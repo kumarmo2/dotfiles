@@ -41,7 +41,14 @@
       nix.settings.experimental-features = "nix-command flakes";
 
       # Enable alternative shell support in nix-darwin.
-      programs.fish.enable = true;
+      programs.fish = {
+          enable = true;
+          interactiveShellInit = ''
+                if test "$PWD" = "/" -o "$PWD" = "/var/root"
+                    cd $HOME
+                end
+            '';
+      };
       environment.shells = [ pkgs.fish ];
 
       system.activationScripts.postActivation.text = ''
@@ -71,7 +78,7 @@
     # Build darwin flake using:
     # $ darwin-rebuild build --flake .#kumarmo2
     darwinConfigurations."kumarmo2" = nix-darwin.lib.darwinSystem {
-      modules = [ configuration ./aerospace.nix ];
+      modules = [ configuration ./aerospace.nix ../modules/dev.nix ../modules/terminal.nix];
     };
   };
 }

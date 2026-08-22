@@ -1,0 +1,78 @@
+config-version = 2
+start-at-login = false
+auto-reload-config = true
+
+gaps.inner.horizontal = 3
+gaps.inner.vertical   = 3
+gaps.outer.left       = 5
+gaps.outer.bottom     = 5
+gaps.outer.top        = 5
+gaps.outer.right      = 5
+
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+persistent-workspaces = ["1","2","3","4","5","6","7","8","9","10"]
+
+[mode.main.binding]
+# ---- focus (hyprland-style: h/l left/right, arrows up/down) ----
+cmd-h = 'focus left'
+cmd-l = 'focus right'
+cmd-down = 'focus down'
+cmd-up = 'focus up'
+
+# ---- move ----
+cmd-shift-h = 'move left'
+cmd-shift-j = 'move down'
+cmd-shift-k = 'move up'
+cmd-shift-l = 'move right'
+
+# ---- resize ----
+cmd-minus = 'resize smart -50'
+cmd-equal = 'resize smart +50'
+
+# ---- window actions ----
+cmd-w = 'close'
+cmd-m = 'fullscreen'
+cmd-shift-v = 'layout floating tiling'
+cmd-v = 'layout tiles horizontal vertical'
+
+# ---- launch ----
+cmd-enter = 'exec-and-forget /Applications/kitty.app/Contents/MacOS/kitty'
+cmd-space = 'exec-and-forget /Applications/Raycast.app/Contents/MacOS/Raycast'
+
+# ---- workspaces (hyprland-style: j/k cycle, 1-0 direct) ----
+cmd-j = 'workspace --wrap-around prev'
+cmd-k = 'workspace --wrap-around next'
+cmd-leftSquareBracket  = 'workspace --wrap-around prev'
+cmd-rightSquareBracket = 'workspace --wrap-around next'
+cmd-semicolon = 'workspace-back-and-forth'
+cmd-1 = ['workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-2 = ['workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-3 = ['workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-4 = ['workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-5 = ['workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-6 = ['workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-7 = ['workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-8 = ['workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-9 = ['workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-0 = ['workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-1 = ['move-node-to-workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-2 = ['move-node-to-workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-3 = ['move-node-to-workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-4 = ['move-node-to-workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-5 = ['move-node-to-workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-6 = ['move-node-to-workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-7 = ['move-node-to-workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-8 = ['move-node-to-workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-9 = ['move-node-to-workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+cmd-shift-0 = ['move-node-to-workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']
+
+# ---- layout / service ----
+cmd-slash = 'layout tiles horizontal vertical'
+cmd-shift-slash = 'mode service'
+
+[mode.service.binding]
+esc       = ['reload-config', 'mode main']
+r         = ['flatten-workspace-tree', 'mode main']
+f         = ['layout floating tiling', 'mode main']
+backspace = ['close-all-windows-but-current', 'mode main']

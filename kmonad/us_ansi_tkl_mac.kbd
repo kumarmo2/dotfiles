@@ -53,18 +53,13 @@
   ;; Not used directly right now, but handy to keep around while learning.
   layerone (layer-toggle one)
 
-  ;; `around` presses the modifier and, at the same time, activates a layer.
-  ;; While left/right Command is held, also enter `cmdnav`.
-  lcmdnav (around lmet (momentary-layer cmdnav))
-  rcmdnav (around rmet (momentary-layer cmdnav))
-
   ;; Home-row mods.
   ;; Pattern: (tap-hold-next-release TIME tap-key hold-action)
   ;; - quick tap => sends the letter/key
   ;; - hold => becomes modifier/layer action
   ;; - 180 is the tap/hold timing threshold in ms
   lcl (tap-hold-next-release 180 a lctl)
-  lmt (tap-hold-next-release 180 s @lcmdnav)
+  lmt (tap-hold-next-release 180 s lmet)
   lat (tap-hold-next-release 180 d lalt)
   lst (tap-hold-next-release 180 f lsft)
 
@@ -82,7 +77,7 @@
   ;; Right-hand home-row mods.
   ;; Note: `;` is mapped to left control here, matching the Linux config.
   rcl (tap-hold-next-release 180 ; lctl)
-  rmt (tap-hold-next-release 180 l @rcmdnav)
+  rmt (tap-hold-next-release 180 l rmet)
   rat (tap-hold-next-release 180 k lalt)
   rst (tap-hold-next-release 180 j lsft)
 )
@@ -123,23 +118,7 @@
   _      _    _          _    _    _    _    _    _         _    _    _     _    _     _    _    _
   @escl1 @lcl @lmt       @lat @lst _    _    @rst @rat      @rmt @rcl @qul1 _
   _    _    _          _    _    _    _    _    _         _    _    _                    _
-  _    @lcmdnav _                    @spacel1       _         @rcmdnav _    _               _    _    _
-)
-
-;; Active only while a Command trigger is held. We override only a few keys:
-;; - J = previous app in the Cmd+Tab switcher
-;; - K = next app in the Cmd+Tab switcher
-;; - M = toggle fullscreen (Ctrl+Cmd+F)
-;;
-;; Important: these keys emit the *non-Command* part of the shortcut because
-;; Command is already being held by @lcmdnav/@rcmdnav.
-(deflayer cmdnav
-  _    _    _    _    _    _    _    _      _    _    _    _    _
-  _    _    _    _    _    _    _    _      _    _    _    _    _    _     _    _    _
-  _    _    _    _    _    _    _    _      _    _    _    _    _    _     _    _    _
-  _    _    _    _    _    _    _    S-tab  tab  _    _    _    _
-  _    _    _    _    _    _    _    C-f    _    _    _    _                    _
-  _    _    _              _              _    _    _    _               _    _    _
+  _    _        _                    @spacel1       _         _        _    _               _    _    _
 )
 
 ;; Layer `one` = navigation + symbols/numbers helper layer.

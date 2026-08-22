@@ -67,7 +67,7 @@
     # Build darwin flake using:
     # $ darwin-rebuild build --flake .#kumarmo2
     darwinConfigurations."kumarmo2" = nix-darwin.lib.darwinSystem {
-      modules = [ configuration ];
+      modules = [ configuration ./aerospace.nix ];
     };
   };
 }

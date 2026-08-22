@@ -25,5 +25,7 @@ with pkgs; [
     codex
     redis
     delta
-    ]
-
+    bash
+    tailscale
+    ];
+}

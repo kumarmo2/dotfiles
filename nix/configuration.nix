@@ -80,6 +80,11 @@
       };
   };
 
+  services.tailscale = {
+      enable = true;
+  };
+
+
   environment.systemPackages = with pkgs; [
      vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
      wget
@@ -102,6 +107,12 @@
      rofi
      acpi
      trash-cli
+     tealdeer
+     vesktop
+     fd
+     quickshell
+     pkgs.kdePackages.dolphin
+     vscodium
      tmux ] ++ [inputs.zenBrowser.packages.${pkgs.stdenv.hostPlatform.system}.default];
 
   # Some programs need SUID wrappers, can be configured further or are

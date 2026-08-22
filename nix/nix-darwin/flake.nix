@@ -7,33 +7,14 @@
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs }:
+  outputs = { self, nix-darwin, nixpkgs }:
   let
+    getCommonPackages = import ../common-packages.nix;
+    getWorkPackages = import ./work-packages.nix;
     configuration = { pkgs, ... }: {
       # List packages installed in system profile. To search by name, run:
       # $ nix-env -qaP | grep wget
-      environment.systemPackages = with pkgs;
-        [ vim
-          nixd
-          tmux
-          neovim
-          fastfetch
-          zoxide
-          fzf
-          nodejs
-          go
-          eza
-          lazygit
-          pi-coding-agent
-          ripgrep
-          dotnet-sdk_10
-          awscli2
-          yarn
-          tailscale
-          gh
-          jira-cli-go
-          jq
-        ];
+      environment.systemPackages = getCommonPackages pkgs ++ getWorkPackages pkgs;
 
       # use touchId in terminal
       security.pam.services.sudo_local = {

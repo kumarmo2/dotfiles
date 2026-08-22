@@ -1,5 +1,6 @@
-{pkgs}:{
-p = with pkgs; [    vim
+{pkgs, ...}:
+with pkgs; [
+    vim
     nixd
     tmux
     neovim
@@ -13,14 +14,15 @@ p = with pkgs; [    vim
     pi-coding-agent
     ripgrep
     dotnet-sdk_10
-    awscli2
     yarn
     tailscale
     gh
-    jira-cli-go
     jq
     fd
-    datadog-pup
     transmission_4-qt
-];
-}
+    zig
+    zls
+    codex
+    redis
+    ]
+

@@ -5,9 +5,13 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+    aerospace-swipe-nix = {
+        url = "github:GustavoWidman/aerospace-swipe-nix";
+        inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nix-darwin, nixpkgs }:
+  outputs = inputs @{ self, nix-darwin, nixpkgs,... }:
   let
     getCommonPackages = import ../common-packages.nix;
     getWorkPackages = import ./work-packages.nix;
@@ -78,7 +82,13 @@
     # Build darwin flake using:
     # $ darwin-rebuild build --flake .#kumarmo2
     darwinConfigurations."kumarmo2" = nix-darwin.lib.darwinSystem {
-      modules = [ configuration ./aerospace.nix ../modules/dev.nix ../modules/terminal.nix];
+      specialArgs = { inherit inputs; };
+      modules = [ configuration
+      ./aerospace.nix
+      ../modules/dev.nix
+      ../modules/terminal.nix
+      ../modules/gui-tools.nix
+      ];
     };
   };
 }

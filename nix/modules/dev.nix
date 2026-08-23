@@ -8,5 +8,7 @@
      yarn
      zig
      zls
+     nixd
+     kdePackages.qtdeclarative
     ];
 }

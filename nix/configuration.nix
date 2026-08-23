@@ -3,6 +3,9 @@
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
 { inputs, config, pkgs, ... }:
+let
+ sys = pkgs.stdenv.hostPlatform.system;
+in
 
 {
   imports =
@@ -96,7 +99,10 @@
      quickshell
      pkgs.kdePackages.dolphin
      vscodium
-     ] ++ [inputs.zenBrowser.packages.${pkgs.stdenv.hostPlatform.system}.default];
+     ] ++ 
+     [
+        inputs.zenBrowser.packages.${sys}.default
+     ];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
@@ -108,8 +114,8 @@
 
   programs.hyprland = {
     enable = true;
-    package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+    package = inputs.hyprland.packages.${sys}.hyprland;
+    portalPackage = inputs.hyprland.packages.${sys}.xdg-desktop-portal-hyprland;
   };
 
   programs.fish.enable = true;

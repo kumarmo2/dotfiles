@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ inputs, config, pkgs, ... }:
+{ inputs,  pkgs, ... }:
 let
  sys = pkgs.stdenv.hostPlatform.system;
 in
@@ -119,6 +119,7 @@ in
   };
 
   programs.fish.enable = true;
+  programs.dank-material-shell.enable = true;
   # List services that you want to enable:
 
   # Enable the OpenSSH daemon.

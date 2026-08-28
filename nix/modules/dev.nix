@@ -8,6 +8,8 @@
      yarn
      zig
      zls
+     lua-language-server
+     luajit
      nixd
      kdePackages.qtdeclarative
     ];

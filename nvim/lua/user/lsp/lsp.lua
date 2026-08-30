@@ -121,9 +121,9 @@ local lsps = { {
     lsp = 'nixd',
     extension = '*.nix',
     config = {
-      cmd = {'nixd'},
-      filetypes = {'nix'},
-      root_markers = {"flake.nix", ".git"},
+      cmd = { 'nixd' },
+      filetypes = { 'nix' },
+      root_markers = { "flake.nix", ".git" },
     }
   },
   { enabled = true, lsp = 'lua_ls',        extension = '*.lua',                              opts = nil },

@@ -66,13 +66,10 @@ hl.config({
   },
   -- See https://wiki.hyprland.org/0.45.0/Configuring/Dwindle-Layout/ for more
   dwindle = {
-    special_scale_factor = 0.8,
-    -- pseudotile = true # master switch for pseudotiling. Enabling is bound to mainMod + P in the keybinds section below
     preserve_split = true,
   },
   -- See https://wiki.hyprland.org/0.45.0/Configuring/Master-Layout/ for more
   master = {
     new_status = "master",
-    special_scale_factor = 0.8,
   },
 })

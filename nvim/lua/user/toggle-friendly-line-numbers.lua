@@ -1,12 +1,9 @@
--- vim.api.nvim_set_hl(0, "StatusColRelative", { fg = "#8155BA" })
 vim.api.nvim_set_hl(0, "StatusColRelative", { link = "LineNr" })
 vim.api.nvim_set_hl(0, "StatusColAbsolute", { link = "CursorLineNr", bold = true })
 
 -- statuscolumn entrypoint
--- vim.o.statuscolumn = "%!v:lua.StatusColumnNumbers()"
 local friendly_status = "%!v:lua.StatusColumnNumbers()"
 local is_friendly = false
--- vim.o.statuscolumn = ""
 
 function _G.StatusColumnNumbers()
   local absolute = vim.v.lnum

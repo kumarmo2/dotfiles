@@ -1,3 +1,15 @@
+local keyMaps = {
+  ["<leader>n"] = "<Cmd>Neotree float toggle reveal<CR>",
+  ["<leader>]"] = "<Cmd>Neotree right<CR>",
+  ["<leader>["] = "<Cmd>Neotree left<CR>",
+}
+
+local keys = {}
+for keyMap, _ in pairs(keyMaps) do
+  table.insert(keys, keyMap);
+end
+
+
 return {
   {
     "nvim-neo-tree/neo-tree.nvim",
@@ -7,10 +19,11 @@ return {
       "MunifTanjim/nui.nvim",
       "nvim-tree/nvim-web-devicons", -- optional, but recommended
     },
+    keys = keys,
     config = function()
-      vim.keymap.set("n", "<leader>n", "<Cmd>Neotree float toggle reveal<CR>")
-      vim.keymap.set("n", "<leader>]", "<Cmd>Neotree right<CR>")
-      vim.keymap.set("n", "<leader>[", "<Cmd>Neotree left<CR>")
+      for key, value in pairs(keyMaps) do
+        vim.keymap.set("n", key, value);
+      end
       require('neo-tree').setup({
         filesystem = {
           filtered_items = {
@@ -27,6 +40,5 @@ return {
         }
       })
     end,
-    lazy = false, -- neo-tree will lazily load itself
   }
 }

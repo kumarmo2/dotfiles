@@ -19,6 +19,7 @@ vim.g.markdown_fenced_languages = {
 require('settings')
 require('user.filetype')
 require('user.commands')
+require('user.open_in_vscode')
 
 require('user.float_focus')
 require('user.terminal') -- use tmux floating terminal instead if available,

@@ -1,109 +1,84 @@
 return {
   {
     'nvim-treesitter/nvim-treesitter',
-    event = 'VeryLazy',
-    dependencies = {
-      -- { "nushell/tree-sitter-nu", build = ":TSUpdate nu" }
-    },
-    build = function()
-      require('nvim-treesitter.install').update({ with_sync = true })
-    end,
+    branch = 'main',
+    lazy = false,
+    build = ':TSUpdate',
     config = function()
-      ---@diagnostic disable-next-line: missing-fields
-      require('nvim-treesitter').setup({
-        ensure_installed = { 'rust', 'c', 'go', 'css', 'html', 'lua', 'javascript', 'typescript', 'python', 'c_sharp' },
-
-        -- Install languages synchronously (only applied to `ensure_installed`)
-        sync_install = false,
-
-        autotag = {
-          enable = true,
-        },
-        autopairs = {
-          enable = true,
-        },
-        highlight = {
-          enable = true,
-          additional_vim_regex_highlighting = false,
-        },
-        indent = {
-          enable = true,
-        },
-        textobjects = {
-          select = {
-            enable = true,
-            lookahead = true, -- Automatically jump forward to textobj, similar to targets.vim
-            keymaps = {
-              -- You can use the capture groups defined in textobjects.scm
-              ['aa'] = '@parameter.outer',
-              ['ia'] = '@parameter.inner',
-              ['af'] = '@function.outer',
-              ['if'] = '@function.inner',
-              ['ac'] = '@class.outer',
-              ['ic'] = '@class.inner',
-              ['ii'] = '@conditional.inner',
-              ['ai'] = '@conditional.outer',
-              ['il'] = '@loop.inner',
-              ['al'] = '@loop.outer',
-              ['at'] = '@comment.outer',
-            },
-          },
-          move = {
-            enable = true,
-            set_jumps = true, -- whether to set jumps in the jumplist
-            goto_next_start = {
-              [']m'] = '@function.outer',
-              [']]'] = '@class.outer',
-            },
-            goto_next_end = {
-              [']M'] = '@function.outer',
-              [']['] = '@class.outer',
-            },
-            goto_previous_start = {
-              ['[m'] = '@function.outer',
-              ['[['] = '@class.outer',
-            },
-            goto_previous_end = {
-              ['[M'] = '@function.outer',
-              ['[]'] = '@class.outer',
-            },
-          },
-        },
-        playground = {
-          enable = true,
-          disable = {},
-          updatetime = 25, -- Debounced time for highlighting nodes in the playground from source code
-          persist_queries = false, -- Whether the query persists across vim sessions
-          keybindings = {
-            toggle_query_editor = 'o',
-            toggle_hl_groups = 'i',
-            toggle_injected_languages = 't',
-            toggle_anonymous_nodes = 'a',
-            toggle_language_display = 'I',
-            focus_language = 'f',
-            unfocus_language = 'F',
-            update = 'R',
-            goto_node = '<cr>',
-            show_help = '?',
-          },
-        },
+      local treesitter = require('nvim-treesitter')
+      treesitter.setup({})
+      treesitter.install({
+        'rust', 'c', 'go', 'css', 'html', 'lua', 'javascript', 'typescript', 'python', 'c_sharp',
+        'markdown', 'markdown_inline', 'zig', 'caddy',
       })
 
-      -- add c3 support.
-      -- Follow `https://github.com/c3lang/tree-sitter-c3?tab=readme-ov-file#neovim for complete installation.`
-      -- local parser_config = require('nvim-treesitter.parsers').get_parser_configs()
-      -- ---@diagnostic disable-next-line: inject-field
-      -- parser_config.c3 = {
-      --   install_info = {
-      --     url = 'https://github.com/c3lang/tree-sitter-c3',
-      --     files = { 'src/parser.c', 'src/scanner.c' },
-      --     branch = 'main',
-      --   },
-      -- }
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('UserTreesitter', { clear = true }),
+        callback = function(event)
+          -- Leave buffers without an installed parser on their normal syntax/indent settings.
+          if pcall(vim.treesitter.start, event.buf) then
+            vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
+        end,
+      })
 
       vim.opt.foldlevel = 20
       vim.opt.foldmethod = 'expr'
-      vim.opt.foldexpr = 'nvim_treesitter#foldexpr()'
+      vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+      -- Use :InspectTree and :EditQuery instead of the retired playground module.
+    end,
+  },
+  {
+    'nvim-treesitter/nvim-treesitter-textobjects',
+    branch = 'main',
+    lazy = false,
+    dependencies = { 'nvim-treesitter/nvim-treesitter' },
+    config = function()
+      require('nvim-treesitter-textobjects').setup({
+        select = { lookahead = true },
+        move = { set_jumps = true },
+      })
+
+      local select = {
+        ['aa'] = '@parameter.outer',
+        ['ia'] = '@parameter.inner',
+        ['af'] = '@function.outer',
+        ['if'] = '@function.inner',
+        ['ac'] = '@class.outer',
+        ['ic'] = '@class.inner',
+        ['ii'] = '@conditional.inner',
+        ['ai'] = '@conditional.outer',
+        ['il'] = '@loop.inner',
+        ['al'] = '@loop.outer',
+        ['at'] = '@comment.outer',
+      }
+      local move = {
+        goto_next_start = { [']m'] = '@function.outer', [']]'] = '@class.outer' },
+        goto_next_end = { [']M'] = '@function.outer', [']['] = '@class.outer' },
+        goto_previous_start = { ['[m'] = '@function.outer', ['[['] = '@class.outer' },
+        goto_previous_end = { ['[M'] = '@function.outer', ['[]'] = '@class.outer' },
+      }
+
+      vim.api.nvim_create_autocmd('FileType', {
+        group = vim.api.nvim_create_augroup('UserTreesitterTextobjects', { clear = true }),
+        callback = function(event)
+          if not vim.treesitter.get_parser(event.buf) then
+            return
+          end
+          for key, capture in pairs(select) do
+            vim.keymap.set({ 'x', 'o' }, key, function()
+              require('nvim-treesitter-textobjects.select').select_textobject(capture, 'textobjects')
+            end, { buffer = event.buf, desc = 'Select ' .. capture })
+          end
+          for method, mappings in pairs(move) do
+            for key, capture in pairs(mappings) do
+              vim.keymap.set({ 'n', 'x', 'o' }, key, function()
+                require('nvim-treesitter-textobjects.move')[method](capture, 'textobjects')
+              end, { buffer = event.buf, desc = method .. ' ' .. capture })
+            end
+          end
+        end,
+      })
     end,
   },
 }

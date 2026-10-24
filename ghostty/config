@@ -2,6 +2,9 @@ theme = Gruvbox Material Dark
 window-decoration = false
 window-padding-x = 4
 
+# Disable close confirmation for windows, tabs, and panes.
+confirm-close-surface = false
+
 # Start new splits, tabs, and windows in the focused pane's directory.
 split-inherit-working-directory = true
 tab-inherit-working-directory = true
@@ -25,6 +28,8 @@ keybind = alt+apostrophe=new_split:down
 keybind = alt+x=close_surface
 keybind = alt+h=previous_tab
 keybind = alt+l=next_tab
+# Match tmux's rename-window shortcut: Ctrl+A, then comma.
+keybind = ctrl+a>comma=prompt_tab_title
 
 # Resize panes by 20 pixels with tmux-style Alt+uppercase H/J/K/L.
 keybind = alt+shift+h=resize_split:left,20

@@ -1,9 +1,17 @@
 theme = Gruvbox Material Dark
+font-family = DroidSansM Nerd Font Mono
+font-size = 15
 window-decoration = false
 window-padding-x = 4
 
-# Disable close confirmation for windows, tabs, and panes.
-confirm-close-surface = false
+# Compact, flat tab bar without raised borders or shadows.
+gtk-wide-tabs = false
+gtk-toolbar-style = flat
+gtk-tabs-location = bottom
+gtk-custom-css = ~/dotfiles/ghostty/style.css
+
+# Confirm closing when a command is running; don't prompt at an idle shell.
+confirm-close-surface = true
 
 # Start new splits, tabs, and windows in the focused pane's directory.
 split-inherit-working-directory = true

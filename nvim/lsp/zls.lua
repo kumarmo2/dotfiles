@@ -1,5 +1,5 @@
 return {
   cmd = { 'zls' },
   filetypes = { 'zig' },
-  root_markers = { 'build.zig', '.git' },
+  root_markers = { 'zls.json', 'build.zig', '.git' },
 }

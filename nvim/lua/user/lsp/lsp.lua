@@ -107,25 +107,11 @@ vim.lsp.config('*', {
   capabilities = capabilities,
 })
 
-local lsps = { {
-  enabled = true,
-  lsp = 'zls',
-  extension = '*.zig',
-  config = {
-    cmd = { 'zls' },
-    root_markers = { "zls.json", "build.zig", ".git" }
-  }
-},
-  {
-    enabled = true,
-    lsp = 'nixd',
-    extension = '*.nix',
-    config = {
-      cmd = { 'nixd' },
-      filetypes = { 'nix' },
-      root_markers = { "flake.nix", ".git" },
-    }
-  },
+-- Server definitions live in lsp/<name>.lua; keep enablement and formatting here.
+-- Roslyn's definition is supplied by roslyn.nvim on its runtime path.
+local lsps = {
+  { enabled = true, lsp = 'zls',           extension = '*.zig',                              opts = nil },
+  { enabled = true, lsp = 'nixd',          extension = '*.nix',                              opts = nil },
   { enabled = true, lsp = 'lua_ls',        extension = '*.lua',                              opts = nil },
   { enabled = true, lsp = 'terraform_ls',  extension = '*.tf',                               opts = nil },
   { enabled = true, lsp = 'roslyn',        extension = '*.cs',                               opts = nil },
@@ -138,27 +124,6 @@ local lsps = { {
     enabled = true,
     extension = '*.c',
     opts = { lsp_format = false },
-    config = {
-      cmd = {
-        'clangd',
-        '--clang-tidy',
-        '--background-index',
-        '--offset-encoding=utf-8',
-      },
-      root_markers = { '.clangd', 'compile_commands.json' },
-      filetypes = { 'c', 'cpp' },
-      capabilities = {
-        textDocument = {
-          completion = {}
-        },
-      },
-      on_attach = function(client)
-        -- NOTE: purposefully disabling completion, as i want to learn more about the language.
-        -- but i am not stopping other lsp capabilities.
-        client.server_capabilities.completionProvider = nil
-      end
-
-    }
   },
   { lsp = 'docker_compose_language_service' },
 };
@@ -166,9 +131,6 @@ local lsps = { {
 for _, lsp in ipairs(lsps) do
   if lsp.enabled then
     vim.lsp.enable(lsp.lsp);
-    if lsp.config ~= nil then
-      vim.lsp.config(lsp.lsp, lsp.config)
-    end
     register_lsp_format(lsp.lsp, lsp.extension, lsp.opts)
   end
 end

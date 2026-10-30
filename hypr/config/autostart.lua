@@ -21,7 +21,6 @@ hl.on("hyprland.start", function()
   local sig = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 
   hl.exec_cmd("fcitx5 -d &")
-  hl.exec_cmd("dms run") -- dank-material-shell
   hl.exec_cmd("nm-applet --indicator &")
   hl.exec_cmd("bash -c \"mkfifo /tmp/" .. sig .. ".wob && tail -f /tmp/" .. sig .. ".wob | wob & disown\" &")
   hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1 &")

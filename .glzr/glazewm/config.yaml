@@ -160,10 +160,10 @@ binding_modes:
     keybindings:
       - commands: ['resize --width -2%']
         # bindings: ['h', 'left']
-        bindings: ['alt', '[']
+        bindings: ['alt+[', '[']
       - commands: ['resize --width +2%']
         # bindings: ['l', 'right']
-        bindings: ['alt', ']']
+        bindings: ['alt+]', ']']
       - commands: ['resize --height +2%']
         bindings: ['k', 'up']
       - commands: ['resize --height -2%']
@@ -182,7 +182,7 @@ keybindings:
     # bindings: ['alt+k', 'alt+up']
     bindings: ['alt+up']
   - commands: ['focus --direction down']
-    bindings: [ 'alt+down']
+    bindings: ['alt+down']
 
   # Move focused window in a given direction.
   - commands: ['move --direction left']
@@ -237,7 +237,7 @@ keybindings:
 
   # Change the focused window to be fullscreen.
   - commands: ['toggle-fullscreen']
-    bindings: ['alt+shift+f']
+    bindings: ['alt+f']
 
   # Minimize focused window.
   - commands: ['toggle-minimized']
@@ -267,9 +267,9 @@ keybindings:
 
   # Focus the next/previous active workspace defined in `workspaces` config.
   - commands: ['focus --next-active-workspace']
-    bindings: ['alt+k']
+    bindings: ['alt+]']
   - commands: ['focus --prev-active-workspace']
-    bindings: ['alt+j']
+    bindings: ['alt+[']
 
   # Focus the workspace that last had focus.
   - commands: ['focus --recent-workspace']

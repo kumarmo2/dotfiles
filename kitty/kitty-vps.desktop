@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Kitty VPS
+GenericName=SSH Terminal
+Comment=Connect to VPS in every Kitty window, tab, and split
+TryExec=kitty
+Exec=sh -c "exec kitty --class kitty-vps --config ~/.config/kitty/vps.conf"
+Icon=kitty
+Terminal=false
+StartupNotify=true
+StartupWMClass=kitty-vps
+Categories=System;TerminalEmulator;Network;
+Keywords=ssh;vps;remote;terminal;

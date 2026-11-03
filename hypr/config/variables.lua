@@ -58,6 +58,7 @@ hl.config({
     enable_swallow = true,
     swallow_regex = "^(cachy-browser|firefox|nautilus|nemo|thunar|btrfs-assistant.)$",
     focus_on_activate = true,
+    on_focus_under_fullscreen = 1, -- Transfer fullscreen to the newly focused window.
     vrr = 2,
   },
   -- https://wiki.hyprland.org/0.45.0/Configuring/Variables/#render

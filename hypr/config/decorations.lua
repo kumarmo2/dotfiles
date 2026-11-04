@@ -15,6 +15,7 @@ hl.config({
         rounding = 4,
         -- https://wiki.hyprland.org/0.45.0/Configuring/Variables/#blur
         blur = {
+            enabled = false, -- Avoid border flicker during partial redraws.
             size = 15,
             passes = 2, -- more passes = more resource intensive.
             xray = true,

@@ -2,6 +2,8 @@
 
 import importlib.util
 import unittest
+import subprocess
+from tempfile import TemporaryDirectory
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,6 +41,7 @@ class TabBarDrawingTests(unittest.TestCase):
         boss = SimpleNamespace(mappings=SimpleNamespace(current_keyboard_mode_name=""))
         patches = (
             patch.object(bar, "clock_text", return_value=self.clock),
+            patch.object(bar, "battery_text", return_value=""),
             patch.object(bar, "_ensure_clock_timer"),
             patch.object(native, "get_boss", return_value=boss),
             patch.object(native, "load_custom_draw_title", return_value=""),
@@ -64,6 +67,16 @@ class TabBarDrawingTests(unittest.TestCase):
         clock_start = screen.columns - len(self.clock) - 1
         self.assertEqual(line[clock_start:clock_start + len(self.clock)], self.clock)
         self.assertLess(end, clock_start)
+
+    def test_battery_and_clock_are_right_aligned(self):
+        with patch.object(bar, "battery_text", return_value="\uf241 76%"):
+            screen, end = self.draw()
+        screen.erase_in_line(0, False)
+        text = f"\uf241 76%  │  {self.clock}"
+        line = str(screen.line(0))
+        self.assertIn(text, line)
+        self.assertEqual(screen.cursor.x, screen.columns - 1)
+        self.assertLess(end, line.index("76%"))
 
     def test_tabs_use_native_fade_with_gruvbox_colors(self):
         with patch.object(bar, "draw_tab_with_fade", wraps=native.draw_tab_with_fade) as renderer:
@@ -147,6 +160,51 @@ class ClockTimerTests(unittest.TestCase):
         bar._ensure_clock_timer()
         self.assertFalse(bar._timer_started)
         bar.add_timer.assert_not_called()
+
+
+class BatteryTests(unittest.TestCase):
+    def test_linux_ignores_peripherals_and_reads_system_battery(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, scope, capacity in (("mouse", "Device", "90"), ("BAT0", "System", "76")):
+                supply = root / name
+                supply.mkdir()
+                for key, value in {"type": "Battery", "scope": scope, "capacity": capacity, "status": "Charging"}.items():
+                    (supply / key).write_text(value)
+            with patch.object(bar.sys, "platform", "linux"), patch.object(bar, "Path", return_value=root):
+                self.assertEqual(bar._battery_reading(), (76, True))
+                (root / "BAT0" / "present").write_text("0")
+                self.assertIsNone(bar._battery_reading())
+                (root / "BAT0" / "present").write_text("1")
+                (root / "BAT0" / "capacity").write_text("invalid")
+                self.assertIsNone(bar._battery_reading())
+
+    def test_linux_desktop_has_no_indicator(self):
+        with TemporaryDirectory() as directory:
+            with patch.object(bar.sys, "platform", "linux"), patch.object(bar, "Path", return_value=Path(directory)):
+                self.assertIsNone(bar._battery_reading())
+
+    def test_macos_internal_battery_and_desktop(self):
+        with patch.object(bar.sys, "platform", "darwin"), patch.object(bar.subprocess, "run") as run:
+            for status, charging in (("charging", True), ("discharging", False), ("charged", False)):
+                run.return_value.stdout = f"Now drawing from 'AC Power'\n -InternalBattery-0 (id=123)\t76%; {status}; 1:00 remaining\n"
+                self.assertEqual(bar._battery_reading(), (76, charging))
+            run.return_value.stdout = "Now drawing from 'AC Power'\n"
+            self.assertIsNone(bar._battery_reading())
+            run.side_effect = subprocess.TimeoutExpired("pmset", 1)
+            self.assertIsNone(bar._battery_reading())
+
+    def test_formatting_and_cache(self):
+        with patch.object(bar, "_battery_cache", (float("-inf"), "")), patch.object(bar, "monotonic", return_value=100) as clock, patch.object(bar, "_battery_reading", return_value=(76, False)) as reading:
+            self.assertEqual(bar.battery_text(), "\uf241 76%")
+            self.assertEqual(bar.battery_text(), "\uf241 76%")
+            reading.assert_called_once()
+            clock.return_value = 131
+            reading.return_value = (25, True)
+            self.assertEqual(bar.battery_text(), "\uf0e7 25%")
+            clock.return_value = 162
+            reading.return_value = None
+            self.assertEqual(bar.battery_text(), "")
 
 
 class ClockFormattingTests(unittest.TestCase):

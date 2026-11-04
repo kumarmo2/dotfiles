@@ -6,8 +6,13 @@ there isn't enough space rather than overwriting tabs.
 """
 
 from datetime import datetime
+from pathlib import Path
+import re
+import subprocess
+import sys
+from time import monotonic
 
-from kitty.fast_data_types import Screen, add_timer, get_boss, remove_timer
+from kitty.fast_data_types import Screen, add_timer, get_boss, remove_timer, wcswidth
 from kitty.tab_bar import (
     DrawData,
     ExtraData,
@@ -19,6 +24,52 @@ from kitty.tab_bar import (
 
 _TIMER_ATTRIBUTE = "_gruvbox_tab_clock_timer"
 _timer_started = False
+_battery_cache = (float("-inf"), "")
+
+
+def _battery_reading():
+    if sys.platform.startswith("linux"):
+        for supply in sorted(Path("/sys/class/power_supply").glob("*")):
+            try:
+                if (supply / "type").read_text().strip() != "Battery":
+                    continue
+                if (supply / "scope").exists() and (supply / "scope").read_text().strip() == "Device":
+                    continue
+                if (supply / "present").exists() and (supply / "present").read_text().strip() == "0":
+                    continue
+                percent = int((supply / "capacity").read_text().strip())
+                charging = (supply / "status").read_text().strip() == "Charging"
+                return percent, charging
+            except (OSError, ValueError):
+                continue
+    elif sys.platform == "darwin":
+        try:
+            result = subprocess.run(
+                ["/usr/bin/pmset", "-g", "batt"], capture_output=True,
+                text=True, timeout=1, check=True,
+            )
+            match = re.search(r"InternalBattery[^\n]*?\b(\d+)%;\s*([^;\n]+)", result.stdout)
+            if match:
+                return int(match[1]), match[2].strip() == "charging"
+        except (OSError, subprocess.SubprocessError):
+            pass
+    return None
+
+
+def battery_text() -> str:
+    global _battery_cache
+    now = monotonic()
+    if now - _battery_cache[0] >= 30:
+        reading = _battery_reading()
+        text = ""
+        if reading is not None:
+            percent, charging = reading
+            percent = max(0, min(100, percent))
+            # Nerd Font battery glyphs, from empty to full.
+            icon = "\uf0e7" if charging else ("\uf244", "\uf243", "\uf242", "\uf241", "\uf240")[min(4, percent // 25)]
+            text = f"{icon} {percent}%"
+        _battery_cache = now, text
+    return _battery_cache[1]
 
 
 def clock_text() -> str:
@@ -70,9 +121,10 @@ def draw_tab(
         )
 
     _ensure_clock_timer()
-    text = clock_text()
-    # One blank cell on either side of the clock; leave room for the last tab.
-    clock_start = screen.columns - len(text) - 1
+    battery = battery_text()
+    text = f"{battery}  │  {clock_text()}" if battery else clock_text()
+    # Measure terminal cells, not codepoints: icon widths can vary.
+    clock_start = screen.columns - wcswidth(text) - 1
     tab_budget = min(max_tab_length, clock_start - before - 1)
     # Allow eight cells for the native fade edges and at least four for text.
     show_clock = is_last and tab_budget >= 12

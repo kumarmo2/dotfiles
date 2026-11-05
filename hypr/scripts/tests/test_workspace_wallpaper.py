@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "workspace-wallpaper-notify.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "stillwave-controller.py"
 spec = importlib.util.spec_from_file_location("wallpaper", SCRIPT)
 wallpaper = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(wallpaper)

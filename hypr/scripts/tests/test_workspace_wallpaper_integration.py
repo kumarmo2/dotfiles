@@ -15,7 +15,7 @@ import time
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "workspace-wallpaper-notify.py"
+SCRIPT = Path(__file__).resolve().parents[1] / "stillwave-controller.py"
 
 
 class ControllerIntegrationTests(unittest.TestCase):

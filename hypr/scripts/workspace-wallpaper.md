@@ -3,7 +3,7 @@
 Run manually inside Hyprland:
 
 ```sh
-python3 ~/dotfiles/hypr/scripts/workspace-wallpaper-notify.py
+python3 ~/dotfiles/hypr/scripts/stillwave-controller.py
 ```
 
 Requires Python 3, `hyprctl`, and `stillwave` on PATH. Uses the

@@ -2,6 +2,12 @@
 # Keep the default nvidia-smi display, sorting processes by VRAM usage.
 set -euo pipefail
 
+interval=${1:-1}
+if (( $# > 1 )) || [[ ! $interval =~ ^[0-9]+([.][0-9]+)?$ || ! $interval =~ [1-9] ]]; then
+    printf 'Usage: %s [refresh-seconds]\nRefresh time must be a positive number (default: 1).\n' "${0##*/}" >&2
+    exit 2
+fi
+
 if ! command -v nvidia-smi >/dev/null 2>&1; then
     printf 'gpu-watch: nvidia-smi not found; install the NVIDIA driver tools.\n' >&2
     exit 1
@@ -54,5 +60,5 @@ while true; do
         printf '\033[H\033[J'
     fi
     printf '%s\n' "$frame"
-    sleep 1
+    sleep "$interval"
 done

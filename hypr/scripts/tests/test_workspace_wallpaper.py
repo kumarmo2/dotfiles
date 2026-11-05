@@ -109,14 +109,6 @@ class ProcessTests(unittest.TestCase):
         self.assertIsNone(self.controller.process)
         self.child.wait.assert_called_once_with(timeout=5)
 
-    def test_notification_timeout_is_nonfatal(self):
-        with patch.object(wallpaper.subprocess, "run", side_effect=subprocess.TimeoutExpired("notify-send", 5)):
-            wallpaper.notify(("DP-1", 1, "1", True))
-
-    def test_notification_failure_is_nonfatal(self):
-        with patch.object(wallpaper.subprocess, "run", side_effect=OSError("no notifier")):
-            wallpaper.notify(("DP-1", 1, "1", True))
-
 
 class WorkspaceTests(unittest.TestCase):
     def test_workspace_occupancy(self):

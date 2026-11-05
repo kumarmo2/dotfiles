@@ -40,7 +40,6 @@ if state.get("error"):
 else:
     print(json.dumps(state[sys.argv[-1]]))
 ''')
-        self.executable("notify-send", "pass\n")
         self.executable("stillwave", '''
 import json, os, signal
 
@@ -59,7 +58,8 @@ while True:
 ''')
         self.env = dict(
             os.environ,
-            PATH=str(self.bin) + os.pathsep + os.environ["PATH"],
+            # Only the fake commands are available; notify-send is absent.
+            PATH=str(self.bin),
             HYPRLAND_INSTANCE_SIGNATURE="test",
             XDG_RUNTIME_DIR=str(self.runtime),
             XDG_STATE_HOME=str(self.root / "state"),

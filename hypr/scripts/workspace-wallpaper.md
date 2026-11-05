@@ -6,7 +6,7 @@ Run manually inside Hyprland:
 python3 ~/dotfiles/hypr/scripts/workspace-wallpaper-notify.py
 ```
 
-Requires Python 3, `hyprctl`, `notify-send`, and `stillwave` on PATH. Uses the
+Requires Python 3, `hyprctl`, and `stillwave` on PATH. Uses the
 existing stillwave configuration; it does not write configuration or autostart.
 
 The focused monitor's active workspace determines whether `stillwave run`
@@ -20,7 +20,7 @@ disconnection. A workspace-query failure stops playback until querying recovers.
 Unexpected child exits and launch errors retry after 5, 10, 20, 40, then 60
 seconds; 30 seconds of healthy runtime resets the backoff. A one-second
 heartbeat checks child health even without workspace events. Shutdown allows
-five seconds before SIGKILL. Notification errors do not abort process control.
+five seconds before SIGKILL. No desktop notifications are sent.
 
 Child output is appended to
 `${XDG_STATE_HOME:-$HOME/.local/state}/workspace-wallpaper/stillwave.log`.
@@ -32,11 +32,12 @@ Failures and retries are reported in the controller's terminal output.
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s hypr/scripts/tests -v
 ```
 
-20 tests cover occupancy, lifecycle decisions, failed launches, retry/backoff,
-forced shutdown, notification failures, and real child-process cleanup.
+18 tests cover occupancy, lifecycle decisions, failed launches, retry/backoff,
+forced shutdown, and real child-process cleanup.
 End-to-end tests use a temporary Unix socket and fake commands, not the desktop.
 They cover workspace transitions, crash recovery without events, duplicate
-controllers, query-error recovery, SIGTERM, and socket disconnection.
+controllers, query-error recovery, SIGTERM, and socket disconnection. The fake
+command PATH contains no `notify-send`, verifying it is not required.
 
 ## Startup latency baseline
 
@@ -63,9 +64,8 @@ Most measured latency is inside stillwave startup, not Python. Interpreter
 startup occurs only when the controller starts, not on each workspace switch.
 The event loop intentionally waits 100 ms for a quiet event burst, with draining
 bounded around 300 ms (the final select can extend it). A language port retaining
-that debounce and cold-starting stillwave will retain those delays. Synchronous
-notifications can also delay processing subsequent events if the notification
-service is slow (up to the five-second timeout).
+that debounce and cold-starting stillwave will retain those delays. This baseline
+was measured before desktop notifications were removed.
 
 Future options to evaluate separately: reduce debounce; profile stillwave's
 renderer/decoder initialization; or add a supported pause/resume/visibility API

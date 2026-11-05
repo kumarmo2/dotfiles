@@ -116,26 +116,8 @@ class WallpaperProcess:
         print("Stopped stillwave", flush=True)
 
 
-def notify(state):
-    monitor, _, workspace, show = state
-    message = "Will show live wallpaper" if show else "Will not show live wallpaper"
-    body = f"Workspace {workspace} on {monitor}: " + (
-        "no application windows." if show else "application window present."
-    )
-    print(f"{message} — {body}", flush=True)
-    try:
-        result = subprocess.run(
-            ["notify-send", "--app-name=Wallpaper MVP", "--expire-time=2500", message, body],
-            timeout=5,
-        )
-        if result.returncode:
-            print("Warning: notify-send failed", file=sys.stderr)
-    except (OSError, subprocess.SubprocessError) as exc:
-        print(f"Warning: could not send notification: {exc}", file=sys.stderr)
-
-
 def main():
-    for command in ("hyprctl", "notify-send", "stillwave"):
+    for command in ("hyprctl", "stillwave"):
         if not shutil.which(command):
             raise RuntimeError(f"Required command not found: {command}")
     signature = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
@@ -146,7 +128,6 @@ def main():
     state_dir = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "workspace-wallpaper"
     state_dir.mkdir(parents=True, exist_ok=True)
     log_path = state_dir / "stillwave.log"
-    previous = None
     desired = False
     state_valid = False
 
@@ -163,7 +144,7 @@ def main():
         print(f"stillwave output: {log_path}", flush=True)
 
         def refresh():
-            nonlocal previous, desired, state_valid
+            nonlocal desired, state_valid
             try:
                 state = workspace_state(hypr_json("monitors"), hypr_json("clients"))
             except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration) as exc:
@@ -175,9 +156,6 @@ def main():
                 desired = state[-1]
                 state_valid = True
                 wallpaper.reconcile(desired)
-                if state != previous:
-                    notify(state)
-                    previous = state
                 return
             wallpaper.reconcile(desired)
 

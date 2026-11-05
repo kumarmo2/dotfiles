@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Keep the default nvidia-smi display, sorting processes by VRAM usage.
+set -euo pipefail
+
+if ! command -v nvidia-smi >/dev/null 2>&1; then
+    printf 'gpu-watch: nvidia-smi not found; install the NVIDIA driver tools.\n' >&2
+    exit 1
+fi
+
+interactive=0
+if [[ -t 1 ]]; then
+    interactive=1
+    trap 'printf "\033[?25h\n"' EXIT
+    printf '\033[?25l'
+fi
+trap 'exit 0' INT TERM
+
+while true; do
+    frame=$(
+        nvidia-smi | awk '
+            function flush(    i, j, row, usage) {
+                # Stable descending sort; preserve each original row verbatim.
+                for (i = 2; i <= count; i++) {
+                    row = rows[i]
+                    usage = memory[i]
+                    j = i - 1
+                    while (j >= 1 && memory[j] < usage) {
+                        rows[j + 1] = rows[j]
+                        memory[j + 1] = memory[j]
+                        j--
+                    }
+                    rows[j + 1] = row
+                    memory[j + 1] = usage
+                }
+                for (i = 1; i <= count; i++) print rows[i]
+                count = 0
+            }
+            /\|[[:space:]]*Processes:/ { processes = 1 }
+            processes && /^\|[[:space:]]+[0-9]+[[:space:]]/ {
+                rows[++count] = $0
+                # Match the final memory column, not numbers in process names.
+                if (match($0, /[0-9]+[[:space:]]*MiB[[:space:]]*\|[[:space:]]*$/))
+                    memory[count] = substr($0, RSTART, RLENGTH) + 0
+                else
+                    memory[count] = -1
+                next
+            }
+            { flush(); print }
+            END { flush() }
+        '
+    )
+
+    if (( interactive )); then
+        printf '\033[H\033[J'
+    fi
+    printf '%s\n' "$frame"
+    sleep 1
+done

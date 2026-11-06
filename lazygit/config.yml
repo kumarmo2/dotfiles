@@ -2,9 +2,18 @@ gui:
   sidePanelWidth: 0.2
   mainPanelSplitMode: "horizontal"
 git:
-  pagers:
+  diffRenderers:
     - colorArg: always
-      pager: delta --dark --paging=never --side-by-side
+      command: >-
+        delta --dark --paging=never --side-by-side
+        --syntax-theme=gruvbox-dark
+        --line-numbers-zero-style='#a89984'
+        --line-numbers-minus-style='#ea6962'
+        --line-numbers-plus-style='#a9b665'
+        --minus-style='syntax #50312f'
+        --plus-style='syntax #35452b'
+        --minus-emph-style='#f2e5bc #70413e'
+        --plus-emph-style='#f2e5bc #4a5f35'
 # customCommands:
 #   - key: 'W'
 customCommands:

@@ -1,0 +1,4 @@
+# home: start a shell in ~
+layout splits
+cd ~
+launch

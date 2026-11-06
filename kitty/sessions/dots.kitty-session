@@ -1,0 +1,4 @@
+# dots: start a shell in ~/dotfiles/
+layout splits
+cd ~/dotfiles/
+launch

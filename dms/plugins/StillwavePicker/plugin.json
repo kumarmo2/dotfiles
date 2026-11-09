@@ -1,0 +1,16 @@
+{
+    "id": "stillwavePicker",
+    "name": "Stillwave Picker",
+    "description": "Browse and select Stillwave video wallpapers",
+    "version": "1.0.0",
+    "author": "Mohit",
+    "icon": "video_library",
+    "type": "launcher",
+    "capabilities": ["command-execution"],
+    "trigger": "!stillwave",
+    "viewMode": "tile",
+    "viewModeEnforced": true,
+    "component": "./StillwavePicker.qml",
+    "settings": "./StillwavePickerSettings.qml",
+    "permissions": ["process", "settings_read", "settings_write"]
+}

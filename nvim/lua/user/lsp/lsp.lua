@@ -110,7 +110,7 @@ vim.lsp.config('*', {
 -- Server definitions live in lsp/<name>.lua; keep enablement and formatting here.
 -- Roslyn's definition is supplied by roslyn.nvim on its runtime path.
 local lsps = {
-  { enabled = true, lsp = 'zls',           extension = '*.zig',                              opts = nil },
+  { enabled = true, lsp = 'zls',           extension = '*.zig',                              opts = { lsp_format = false } },
   { enabled = true, lsp = 'nixd',          extension = '*.nix',                              opts = nil },
   { enabled = true, lsp = 'lua_ls',        extension = '*.lua',                              opts = nil },
   { enabled = true, lsp = 'terraform_ls',  extension = '*.tf',                               opts = nil },

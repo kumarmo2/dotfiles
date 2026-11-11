@@ -19,6 +19,11 @@ return {
           lualine_x = {
             {
               function()
+                return vim.g.zig_building and 'Building Zig..' or ''
+              end,
+            },
+            {
+              function()
                 if vim.v.hlsearch == 0 then
                   return ''
                 end

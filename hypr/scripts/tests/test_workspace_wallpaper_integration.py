@@ -1,12 +1,11 @@
-"""End-to-end controller tests with isolated fake Hyprland and executables.
+"""End-to-end tests with fake Hyprland/CLI and an independently owned renderer.
 
-No real wallpaper, desktop notifications, or workspace changes are made.
+No real wallpaper, notifications, or workspace changes are made.
 """
 
 import json
 import os
 from pathlib import Path
-import signal
 import socket
 import subprocess
 import sys
@@ -28,7 +27,9 @@ class ControllerIntegrationTests(unittest.TestCase):
         self.runtime = self.root / "runtime"
         self.socket_dir = self.runtime / "hypr" / "test"
         self.socket_dir.mkdir(parents=True)
-        self.records = self.root / "children.jsonl"
+        self.records = self.root / "commands.jsonl"
+        self.ready = self.root / "ready"
+        self.ready.touch()
         self.state_file = self.root / "state.json"
         self.set_state(1, True)
         self.executable("hyprctl", '''
@@ -41,32 +42,30 @@ else:
     print(json.dumps(state[sys.argv[-1]]))
 ''')
         self.executable("stillwave", '''
-import json, os, signal
-
-def record(event):
-    with open(os.environ["TEST_RECORDS"], "a") as file:
-        file.write(json.dumps({"event": event, "pid": os.getpid()}) + "\\n")
-
-def stop(signum, frame):
-    record("stop")
-    raise SystemExit(0)
-
-signal.signal(signal.SIGTERM, stop)
-record("start")
-while True:
-    signal.pause()
+import json, os, sys
+from pathlib import Path
+command = sys.argv[1]
+ready = Path(os.environ["TEST_READY"]).exists()
+success = ready and command in ("hide", "show")
+with open(os.environ["TEST_RECORDS"], "a") as file:
+    file.write(json.dumps({"command": command, "success": success}) + "\\n")
+if not success:
+    print("NoRunningInstance" if not ready else "Forbidden lifecycle command", file=sys.stderr)
+    sys.exit(1)
 ''')
         self.env = dict(
             os.environ,
-            # Only the fake commands are available; notify-send is absent.
             PATH=str(self.bin),
             HYPRLAND_INSTANCE_SIGNATURE="test",
             XDG_RUNTIME_DIR=str(self.runtime),
-            XDG_STATE_HOME=str(self.root / "state"),
             TEST_STATE=str(self.state_file),
             TEST_RECORDS=str(self.records),
+            TEST_READY=str(self.ready),
             PYTHONDONTWRITEBYTECODE="1",
         )
+        # Represents the renderer started separately by Hyprland, not our controller.
+        self.renderer = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.addCleanup(self.stop_renderer)
         self.server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         self.addCleanup(self.server.close)
         self.server.bind(str(self.socket_dir / ".socket2.sock"))
@@ -81,7 +80,7 @@ while True:
         self.connection = None
         self.addCleanup(self.shutdown)
         self.connection, _ = self.server.accept()
-        self.wait_for(lambda: self.count("start") == 1)
+        self.wait_for(lambda: self.count("show") == 1)
 
     def executable(self, name, body):
         path = self.bin / name
@@ -107,8 +106,8 @@ while True:
             return []
         return [json.loads(line) for line in self.records.read_text().splitlines() if line]
 
-    def count(self, event):
-        return sum(item["event"] == event for item in self.events())
+    def count(self, command, success=True):
+        return sum(item == {"command": command, "success": success} for item in self.events())
 
     def wait_for(self, predicate, timeout=5):
         deadline = time.monotonic() + timeout
@@ -122,6 +121,11 @@ while True:
         self.set_state(workspace, empty, error)
         self.connection.sendall(f"workspacev2>>{workspace},{workspace}\n".encode())
 
+    def stop_renderer(self):
+        if self.renderer.poll() is None:
+            self.renderer.terminate()
+            self.renderer.wait(timeout=3)
+
     def shutdown(self):
         if self.controller.poll() is None:
             self.controller.terminate()
@@ -132,36 +136,35 @@ while True:
                 self.controller.wait(timeout=3)
         if self.connection is not None:
             self.connection.close()
-        # Defensive cleanup if a failing controller left its fake wallpaper alive.
-        for pid in {item["pid"] for item in self.events()}:
-            try:
-                os.killpg(pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
 
-    def test_workspace_transitions_do_not_duplicate_start_or_stop(self):
+    def test_workspace_transitions_only_change_visibility(self):
         self.switch(2, True)
         time.sleep(0.4)
-        self.assertEqual(self.count("start"), 1)
-        self.assertEqual(self.count("stop"), 0)
+        self.assertEqual(self.count("show"), 1)
+        self.assertEqual(self.count("hide"), 0)
         self.switch(1, False)
-        self.wait_for(lambda: self.count("stop") == 1)
+        self.wait_for(lambda: self.count("hide") == 1)
         self.switch(2, False)
         time.sleep(0.4)
-        self.assertEqual(self.count("start"), 1)
-        self.assertEqual(self.count("stop"), 1)
+        self.assertEqual(self.count("show"), 1)
+        self.assertEqual(self.count("hide"), 1)
         self.switch(3, True)
-        self.wait_for(lambda: self.count("start") == 2)
+        self.wait_for(lambda: self.count("show") == 2)
+        self.assertTrue(all(item["command"] in ("show", "hide") for item in self.events()))
+        self.assertIsNone(self.renderer.poll())
 
-    def test_sigterm_reaps_wallpaper(self):
+    def test_sigterm_leaves_renderer_running(self):
+        before = self.events()
         self.controller.terminate()
         self.assertEqual(self.controller.wait(timeout=7), 0)
-        self.assertEqual(self.count("stop"), 1)
+        self.assertEqual(self.events(), before)
+        self.assertIsNone(self.renderer.poll())
 
-    def test_socket_disconnect_stops_wallpaper(self):
+    def test_socket_disconnect_leaves_renderer_running(self):
         self.connection.close()
         self.assertEqual(self.controller.wait(timeout=7), 1)
-        self.assertEqual(self.count("stop"), 1)
+        self.assertIsNone(self.renderer.poll())
+        self.assertTrue(all(item["command"] in ("show", "hide") for item in self.events()))
 
     def test_second_controller_is_rejected(self):
         result = subprocess.run(
@@ -170,20 +173,30 @@ while True:
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("already running", result.stderr)
-        self.assertEqual(self.count("start"), 1)
+        self.assertEqual(self.count("show"), 1)
 
-    def test_query_error_stops_wallpaper_and_recovers(self):
+    def test_query_error_hides_and_recovers(self):
         self.switch(1, True, error=True)
-        self.wait_for(lambda: self.count("stop") == 1)
+        self.wait_for(lambda: self.count("hide") == 1)
         self.set_state(1, True)
-        # Recovery must work on the heartbeat without a new socket event.
-        self.wait_for(lambda: self.count("start") == 2)
+        self.wait_for(lambda: self.count("show") == 2)
+        self.assertIsNone(self.renderer.poll())
 
-    def test_crash_is_retried_without_workspace_events(self):
-        pid = self.events()[0]["pid"]
-        os.kill(pid, signal.SIGKILL)
-        self.wait_for(lambda: self.count("start") == 2, timeout=9)
-        self.assertNotEqual(self.events()[-1]["pid"], pid)
+    def test_unavailable_renderer_retries_without_workspace_events(self):
+        self.ready.unlink()
+        self.switch(1, False)
+        self.wait_for(lambda: self.count("hide", success=False) >= 1)
+        self.ready.touch()
+        self.wait_for(lambda: self.count("hide") == 1)
+        self.assertIsNone(self.renderer.poll())
+
+    def test_restart_resyncs_hidden_state_without_workspace_events(self):
+        self.switch(1, False)
+        self.wait_for(lambda: self.count("hide") == 1)
+        self.stop_renderer()
+        self.renderer = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+        self.wait_for(lambda: self.count("hide") == 2, timeout=7)
+        self.assertIsNone(self.renderer.poll())
 
 
 if __name__ == "__main__":

@@ -1,28 +1,40 @@
 # Workspace-aware stillwave controller
 
-Run manually inside Hyprland:
+Hyprland autostart launches a persistent FFmpeg renderer and the controller:
 
 ```sh
+stillwave run --backend ffmpeg &
 python3 ~/dotfiles/hypr/scripts/stillwave-controller.py
 ```
+
+For manual testing, use the same commands inside Hyprland. Do not start a second
+renderer if one is already running. FFmpeg support must be compiled into
+stillwave; this backend supports muted playback only.
 
 Requires Python 3, `hyprctl`, and `stillwave` on PATH. Uses the
 existing stillwave configuration; it does not write configuration or autostart.
 
-The focused monitor's active workspace determines whether `stillwave run`
-should run. Open special-workspace windows and pinned windows on that monitor
-also count as occupied. Switching between two empty workspaces keeps the same
-child; switching between occupied workspaces does not repeatedly stop it.
+The focused monitor's active workspace determines visibility: empty sends
+`stillwave show`; occupied sends `stillwave hide`. Open special-workspace windows
+and pinned windows on that monitor also count as occupied. Stillwave's hide
+unloads/unmaps playback while retaining contexts; show restarts from the beginning.
+The controller never starts, terminates, or sends `quit` to the renderer.
 
-The controller owns only its child process group, rejects a second controller
-in the same Hyprland session, and cleans up on Ctrl+C, SIGTERM, SIGHUP, or socket
-disconnection. A workspace-query failure stops playback until querying recovers.
-Unexpected child exits and launch errors retry after 5, 10, 20, 40, then 60
-seconds; 30 seconds of healthy runtime resets the backoff. A one-second
-heartbeat checks child health even without workspace events. Shutdown allows
-five seconds before SIGKILL. No desktop notifications are sent.
+An exclusive file lock rejects a second controller in the same Hyprland session.
+Exiting the controller (Ctrl+C, SIGTERM, SIGHUP, or socket disconnection) leaves
+stillwave running in its last visibility state. A workspace-query failure requests
+hide until querying recovers. No desktop notifications are sent.
 
-Child output is appended to
+Visibility commands have a six-second timeout (stillwave's own acknowledgement
+timeout is five seconds). Failed commands, including startup before the renderer
+is ready, retry after 1, 2, 4, 8, 16, then 30 seconds. A successful command resets
+the backoff; a changed desired state bypasses the previous command's backoff.
+A one-second heartbeat services retries without workspace events. Successful
+visibility is reapplied every five seconds so a manually restarted renderer
+receives the current state. Repeated show/hide commands are idempotent; they do
+not restart playback when visibility is unchanged.
+
+Autostart appends renderer output to
 `${XDG_STATE_HOME:-$HOME/.local/state}/workspace-wallpaper/stillwave.log`.
 Failures and retries are reported in the controller's terminal output.
 
@@ -32,14 +44,15 @@ Failures and retries are reported in the controller's terminal output.
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s hypr/scripts/tests -v
 ```
 
-18 tests cover occupancy, lifecycle decisions, failed launches, retry/backoff,
-forced shutdown, and real child-process cleanup.
+19 tests cover occupancy, show/hide transitions, command failures and timeouts,
+startup races, retry/backoff, periodic resynchronization, and renderer independence.
 End-to-end tests use a temporary Unix socket and fake commands, not the desktop.
-They cover workspace transitions, crash recovery without events, duplicate
-controllers, query-error recovery, SIGTERM, and socket disconnection. The fake
+They cover workspace transitions, command recovery without events, duplicate
+controllers, query-error recovery, SIGTERM, and socket disconnection. An independently
+launched stand-in renderer stays alive when the controller exits. The fake
 command PATH contains no `notify-send`, verifying it is not required.
 
-## Startup latency baseline
+## Historical startup latency baseline (before persistent renderer integration)
 
 Measured locally with the configured 3840x2160 video, DP-1, and NVDEC:
 
@@ -60,21 +73,18 @@ group. First-frame samples were 580.81, 583.86, and 583.43 ms; spawning itself t
 physical display presentation or end-to-end workspace-switch latency. Repeated
 launches may benefit from warmed caches; results are machine/config dependent.
 
-Most measured latency is inside stillwave startup, not Python. Interpreter
-startup occurs only when the controller starts, not on each workspace switch.
-The event loop intentionally waits 100 ms for a quiet event burst, with draining
-bounded around 300 ms (the final select can extend it). A language port retaining
-that debounce and cold-starting stillwave will retain those delays. This baseline
-was measured before desktop notifications were removed.
-
-Future options to evaluate separately: reduce debounce; profile stillwave's
-renderer/decoder initialization; or add a supported pause/resume/visibility API
-so playback can stay initialized. None are implemented in this baseline.
+These measurements describe the old cold-start-per-workspace implementation,
+not the new FFmpeg backend or show/hide latency. Renderer initialization is now
+retained across workspace switches. Interpreter startup occurs only when the
+controller starts. The event loop still waits 100 ms for a quiet event burst,
+with draining bounded around 300 ms (the final select can extend it).
 
 ## MVP limitations
 
 - One focused-workspace decision controls one stillwave invocation. Stillwave's
   configuration defaults to all outputs; this is not per-monitor playback control.
-- Pre-existing stillwave instances are not adopted or killed.
+- The renderer is owned by autostart, not supervised or restarted by the controller.
+  If stillwave exits, restart `stillwave run --backend ffmpeg` manually; the controller
+  will resume sending visibility commands. Manual show/hide is overridden on resync.
 - No automatic reconnect after Hyprland's event socket disconnects.
 - Child output is appended without log rotation.

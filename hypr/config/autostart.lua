@@ -20,6 +20,7 @@ require("config.defaults")
 hl.on("hyprland.start", function()
   local sig = os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or ""
 
+  hl.exec_cmd('mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/workspace-wallpaper" && stillwave run --backend ffmpeg >> "${XDG_STATE_HOME:-$HOME/.local/state}/workspace-wallpaper/stillwave.log" 2>&1 &')
   hl.exec_cmd('python3 "$HOME/.config/hypr/scripts/stillwave-controller.py" &')
   hl.exec_cmd("fcitx5 -d &")
   hl.exec_cmd("nm-applet --indicator &")

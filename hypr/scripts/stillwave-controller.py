@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run stillwave only while the focused Hyprland workspace is empty."""
+"""Show/hide an existing stillwave instance based on workspace occupancy."""
 
 import fcntl
 import json
@@ -49,71 +49,54 @@ def workspace_state(monitors, clients):
     return (monitor["name"], workspace["id"], workspace["name"], not occupied)
 
 
-class WallpaperProcess:
-    """Own one foreground child; never discover or kill unrelated instances."""
+class WallpaperVisibility:
+    """Control visibility only; the stillwave process belongs to autostart."""
 
-    def __init__(self, log, log_path):
-        self.log = log
-        self.log_path = log_path
-        self.process = None
-        self.started_at = 0
+    def __init__(self):
+        self.visible = None
+        self.requested = None
         self.retry_at = 0
-        self.retry_delay = 5
+        self.retry_delay = 1
+        self.resync_at = 0
 
-    def failed(self, message):
-        print(
-            f"{message}; retrying in {self.retry_delay}s. Log: {self.log_path}",
-            file=sys.stderr, flush=True,
-        )
-        self.retry_at = time.monotonic() + self.retry_delay
-        self.retry_delay = min(self.retry_delay * 2, 60)
-
-    def reconcile(self, should_run):
+    def reconcile(self, should_show):
         now = time.monotonic()
-        if self.process is not None:
-            code = self.process.poll()
-            if code is not None:
-                self.stop()
-                if should_run:
-                    self.failed(f"stillwave exited unexpectedly (status {code})")
-            elif now - self.started_at >= 30:
-                self.retry_delay = 5
-
-        if not should_run:
-            self.stop()
+        if should_show != self.requested:
+            # A new workspace decision must not wait for the old command's retry.
+            self.requested = should_show
+            self.retry_at = 0
+            self.retry_delay = 1
+        if now < self.retry_at:
             return
-        if self.process is not None or now < self.retry_at:
+        if self.visible == should_show and now < self.resync_at:
             return
+        command = "show" if should_show else "hide"
         try:
-            self.process = subprocess.Popen(
-                ["stillwave", "run"], stdout=self.log, stderr=subprocess.STDOUT,
-                start_new_session=True,
+            subprocess.run(
+                ["stillwave", command], check=True, capture_output=True, text=True,
+                # stillwave itself allows five seconds for an IPC acknowledgement.
+                timeout=6,
             )
-            self.started_at = time.monotonic()
-            print(f"Started stillwave (PID {self.process.pid})", flush=True)
-        except OSError as exc:
-            self.failed(f"Could not start stillwave: {exc}")
-
-    def stop(self):
-        if self.process is None:
-            return
-        process = self.process
-        # Signal its private process group, including any helper processes.
-        try:
-            os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
-            pass
-        try:
-            process.wait(timeout=5)
-        except subprocess.TimeoutExpired:
-            print("stillwave did not stop in 5s; sending SIGKILL", file=sys.stderr)
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.wait(timeout=5)
-        self.process = None
-        print("Stopped stillwave", flush=True)
+        except (OSError, subprocess.SubprocessError) as exc:
+            detail = str(exc)
+            if isinstance(exc, subprocess.CalledProcessError) and exc.stderr:
+                detail = exc.stderr.strip()
+            self.visible = None
+            print(
+                f"stillwave {command} failed: {detail}; retrying in {self.retry_delay}s",
+                file=sys.stderr, flush=True,
+            )
+            self.retry_at = time.monotonic() + self.retry_delay
+            self.retry_delay = min(self.retry_delay * 2, 30)
+        else:
+            if self.visible != should_show:
+                print(f"stillwave {command}", flush=True)
+            self.visible = should_show
+            self.retry_at = 0
+            self.retry_delay = 1
+            # Commands are idempotent. Reapply occasionally so a restarted
+            # stillwave receives the current state even without workspace events.
+            self.resync_at = time.monotonic() + 5
 
 
 def main():
@@ -125,23 +108,18 @@ def main():
     if not signature or not runtime:
         raise RuntimeError("Run this script inside your Hyprland session")
     path = Path(runtime) / "hypr" / signature / ".socket2.sock"
-    state_dir = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "workspace-wallpaper"
-    state_dir.mkdir(parents=True, exist_ok=True)
-    log_path = state_dir / "stillwave.log"
     desired = False
     state_valid = False
 
-    # Prevent two copies of this controller from launching competing children.
+    # Preserve the lock path so older and newer controllers cannot coexist.
     with (path.parent / "workspace-wallpaper.lock").open("a") as lock, \
-            log_path.open("a", buffering=1) as log, \
             socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as events:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError("A wallpaper controller is already running") from None
         events.connect(str(path))
-        wallpaper = WallpaperProcess(log, log_path)
-        print(f"stillwave output: {log_path}", flush=True)
+        wallpaper = WallpaperVisibility()
 
         def refresh():
             nonlocal desired, state_valid
@@ -149,54 +127,46 @@ def main():
                 state = workspace_state(hypr_json("monitors"), hypr_json("clients"))
             except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration) as exc:
                 print(f"Could not check workspace: {exc}", file=sys.stderr)
-                # Fail closed rather than leave wallpaper running over applications.
+                # Fail closed by hiding, never by terminating the renderer.
                 desired = False
                 state_valid = False
             else:
                 desired = state[-1]
                 state_valid = True
-                wallpaper.reconcile(desired)
-                return
             wallpaper.reconcile(desired)
 
-        try:
-            refresh()
-            pending = b""
-            while True:
-                # A heartbeat notices crashes/retries even with no Hyprland events.
-                if not select.select([events], [], [], 1)[0]:
-                    if not state_valid:
-                        refresh()
-                    else:
-                        wallpaper.reconcile(desired)
-                    continue
-                chunk = events.recv(65536)
-                if not chunk:
-                    raise RuntimeError("Hyprland event socket disconnected")
-                pending += chunk
-                lines = pending.split(b"\n")
-                pending = lines.pop()
-                relevant = any(
-                    line.partition(b">>")[0].decode(errors="replace") in EVENTS
-                    for line in lines
-                )
-                if relevant:
-                    # Debounce briefly, but bound draining so checks cannot starve.
-                    deadline = time.monotonic() + 0.3
-                    while time.monotonic() < deadline and select.select([events], [], [], 0.1)[0]:
-                        chunk = events.recv(65536)
-                        if not chunk:
-                            raise RuntimeError("Hyprland event socket disconnected")
-                        pending += chunk
-                        pending = pending.split(b"\n")[-1]
+        refresh()
+        pending = b""
+        while True:
+            # Retry commands and resync even without Hyprland events.
+            if not select.select([events], [], [], 1)[0]:
+                if not state_valid:
                     refresh()
                 else:
                     wallpaper.reconcile(desired)
-        finally:
-            # Ignore repeated termination signals while reaping our child.
-            for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-                signal.signal(signum, signal.SIG_IGN)
-            wallpaper.stop()
+                continue
+            chunk = events.recv(65536)
+            if not chunk:
+                raise RuntimeError("Hyprland event socket disconnected")
+            pending += chunk
+            lines = pending.split(b"\n")
+            pending = lines.pop()
+            relevant = any(
+                line.partition(b">>")[0].decode(errors="replace") in EVENTS
+                for line in lines
+            )
+            if relevant:
+                # Debounce briefly, but bound draining so checks cannot starve.
+                deadline = time.monotonic() + 0.3
+                while time.monotonic() < deadline and select.select([events], [], [], 0.1)[0]:
+                    chunk = events.recv(65536)
+                    if not chunk:
+                        raise RuntimeError("Hyprland event socket disconnected")
+                    pending += chunk
+                    pending = pending.split(b"\n")[-1]
+                refresh()
+            else:
+                wallpaper.reconcile(desired)
 
 
 def interrupted(signum, frame):

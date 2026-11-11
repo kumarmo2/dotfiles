@@ -20,6 +20,8 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }),
 -- hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(applauncher), { description = "Runs your application launcher" })
 hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd("dms ipc call spotlight toggle"),
   { description = "Runs your application launcher" })
+hl.bind(mainMod .. " + SHIFT + SPACE", hl.dsp.exec_cmd([[dms ipc call launcher toggleQuery '!stillwave']]),
+  { description = "Choose a Stillwave wallpaper" })
 
 hl.bind(mainMod .. " + e", hl.dsp.exec_cmd("~/.config/rofi/emoji/types-6/launch.sh"), { description = "Emoji picket" })
 hl.bind(mainMod .. " + SHIFT + b", hl.dsp.exec_cmd("~/dotfiles/hypr/scripts/bruno-fork.sh"),

@@ -23,7 +23,6 @@ require('user.open_in_vscode')
 
 require('user.float_focus')
 require('user.terminal') -- use tmux floating terminal instead if available,
-require('user.find_in_project')
 require('user.split-resize')
 require('user.lsp.lsp')
 require('user.load_plugin')

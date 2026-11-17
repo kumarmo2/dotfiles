@@ -1,8 +1,9 @@
-starship init fish | source
+if status is-interactive
+    starship init fish | source
+    # Set up fzf key bindings
+    fzf --fish | source
+end
 set -x LANG en_US.UTF-8
-
-# Set up fzf key bindings
-fzf --fish | source
 alias fzv='vim (fzf)'
 alias rm='trash'
 alias tx='tmuxifier'
@@ -19,7 +20,9 @@ function __git_fzf_checkout --description 'fzf checkout local branch'
     command git-fzf-checkout.sh
     commandline -f repaint
 end
-bind \cb '__git_fzf_checkout'
+if status is-interactive
+    bind \cb '__git_fzf_checkout'
+end
 
 source "$HOME/.cargo/env.fish"
 source "$HOME/dotfiles/fish/functions/tmux.fish"
@@ -77,8 +80,10 @@ set -Ux PHP_INI_SCAN_DIR $HOME/.config/herd-lite/bin
 set -Ux EDITOR nvim
 set -Ux VISUAL nvim
 zoxide init fish | source
-eval (tmuxifier init - fish)
-fastfetch
+if status is-interactive
+    eval (tmuxifier init - fish)
+    fastfetch
+end
 
 # opencode
 fish_add_path /home/kumarmo2/.opencode/bin

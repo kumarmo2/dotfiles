@@ -36,8 +36,6 @@ cmd('set guicursor=n-v-c-i:block-Cursor')
 vim.o.cmdheight    = 1
 vim.opt.list       = true
 vim.opt.listchars  = { tab = '» ', trail = '-', lead = '.' }
-vim.opt.grepprg    = 'rg --vimgrep --fixed-strings --ignore-case'
-vim.opt.grepformat = '%f:%l:%c:%m'
 vim.opt.signcolumn = 'yes'
 -- Sync clipboard between OS and Neovim.
 --  Remove this option if you want your OS clipboard to remain independent.

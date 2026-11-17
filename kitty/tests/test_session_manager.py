@@ -259,6 +259,28 @@ class SessionHandlerTests(unittest.TestCase):
             self.assertIn(f"kitten ~/dotfiles/kitty/session_manager.py {action}", definitions)
         self.assertIn("launch --type=tab --cwd=current --add-to-session=.", definitions)
 
+    def test_quick_terminal_shares_appearance_but_uses_default_shortcuts(self):
+        bad_lines = []
+        main = load_config(str(KITTY_DIR / "kitty.conf"), accumulate_bad_lines=bad_lines)
+        quick = load_config(str(KITTY_DIR / "quick-terminal.conf"), accumulate_bad_lines=bad_lines)
+        defaults = load_config("/dev/null", accumulate_bad_lines=bad_lines)
+        self.assertEqual(bad_lines, [])
+        for name in ("font_family", "font_size", "background", "foreground", "cursor",
+                     "window_border_width"):
+            with self.subTest(option=name):
+                self.assertEqual(getattr(quick, name), getattr(main, name))
+        def bindings(options):
+            return sorted((str(key), tuple(k.definition for k in defs))
+                          for mode in options.keyboard_modes.values() for key, defs in mode.keymap.items())
+        self.assertEqual(bindings(quick), bindings(defaults))
+        self.assertIsNone(quick.startup_session)
+        self.assertEqual(quick.tab_bar_style, "hidden")
+        self.assertEqual(main.tab_bar_style, "custom")
+        self.assertTrue(quick.draw_window_borders_for_single_window)
+        self.assertFalse(main.draw_window_borders_for_single_window)
+        self.assertEqual(quick.active_border_color, main.active_border_color)
+        self.assertIn("kitty_conf quick-terminal.conf", (KITTY_DIR / "quick-access-terminal.conf").read_text())
+
 
 class StartupSessionNavigationTests(unittest.TestCase):
     def setUp(self):

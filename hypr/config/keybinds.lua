@@ -9,6 +9,8 @@ require("config.defaults")
 -- ======= Core =======
 hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal),
   { description = "Opens your preferred terminal emulator ($terminal)" })
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd([[kitten quick-access-terminal tmux new-session -A -s kitty-quick -c "$HOME"]]),
+  { description = "Toggle Kitty quick-access terminal" })
 hl.bind(mainMod .. " + o", hl.dsp.exec_cmd("obsidian"), { description = "Opens Obsidian" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(filemanager),
   { description = "Opens your preferred filemanager ($filemanager)" })

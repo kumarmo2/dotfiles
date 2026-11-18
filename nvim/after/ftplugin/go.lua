@@ -17,7 +17,10 @@ vim.api.nvim_buf_set_keymap(0, 'n', '<leader>bp', ':Make<CR>', { silent = true, 
 
 vim.api.nvim_buf_create_user_command(0, 'Make', function()
   local logfile = '/tmp/go_build.log'
-  vim.notify('Building go..', vim.log.levels.INFO)
+  vim.g.go_building = true
+  if package.loaded.lualine then
+    require('lualine').refresh()
+  end
 
   local out = {}
   local function append(_, data)
@@ -27,24 +30,33 @@ vim.api.nvim_buf_create_user_command(0, 'Make', function()
     end
   end
 
-  vim.fn.jobstart({ 'go', 'build' }, {
+  local job = vim.fn.jobstart({ 'go', 'build' }, {
     stdout_buffered = true,
     stderr_buffered = true,
     on_stdout = append,
     on_stderr = append,
     on_exit = function(_, code)
+      vim.g.go_building = false
+      if package.loaded.lualine then
+        require('lualine').refresh()
+      end
       vim.fn.writefile(out, logfile)
 
       if code == 0 then
-        vim.notify('✅ go build succeeded', vim.log.levels.INFO)
         vim.fn.setqflist({})
         vim.cmd('cclose')
         return
       end
 
-      vim.notify('go build failed. Check quickfix.', vim.log.levels.INFO)
       vim.cmd('cgetfile ' .. logfile)
       vim.cmd('vertical topleft copen 80')
     end,
   })
+  if job <= 0 then
+    vim.g.go_building = false
+    if package.loaded.lualine then
+      require('lualine').refresh()
+    end
+    vim.notify('Could not start Go build', vim.log.levels.ERROR)
+  end
 end, {})

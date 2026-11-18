@@ -19,7 +19,13 @@ return {
           lualine_x = {
             {
               function()
-                return vim.g.zig_building and 'Building Zig..' or ''
+                if vim.g.zig_building and vim.g.go_building then
+                  return 'Building Zig and Go..'
+                end
+                if vim.g.zig_building then
+                  return 'Building Zig..'
+                end
+                return vim.g.go_building and 'Building Go..' or ''
               end,
             },
             {

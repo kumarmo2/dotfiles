@@ -1,6 +1,6 @@
 #!/bin/bash
 # Volume indicator for sketchybar
-SKETCHYBAR="${SKETCHYBAR:-/run/current-system/sw/bin/sketchybar}"
+SKETCHYBAR="${SKETCHYBAR:-$HOME/.local/bin/sketchybar}"
 
 VOLUME=$(osascript -e 'output volume of (get volume settings)' 2>/dev/null)
 MUTED=$(osascript -e 'output muted of (get volume settings)' 2>/dev/null)

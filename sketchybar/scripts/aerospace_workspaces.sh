@@ -3,8 +3,8 @@
 # Called by sketchybar on aerospace_workspace_change event
 # Also called with "init" arg for initial state
 
-SKETCHYBAR="${SKETCHYBAR:-/run/current-system/sw/bin/sketchybar}"
-AEROSPACE="${AEROSPACE:-/run/current-system/sw/bin/aerospace}"
+SKETCHYBAR="${SKETCHYBAR:-$HOME/.local/bin/sketchybar}"
+AEROSPACE="${AEROSPACE:-/opt/homebrew/bin/aerospace}"
 
 WORKSPACE_ID="$1"
 FOCUSED=$($AEROSPACE list-workspaces --focused 2>/dev/null)

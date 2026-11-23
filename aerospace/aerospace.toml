@@ -1,5 +1,5 @@
 config-version = 2                         # AeroSpace configuration schema version.
-start-at-login = false                      # Do not use AeroSpace's own login startup; nix-darwin launches it.
+start-at-login = false                      # Do not use AeroSpace's own login startup; a LaunchAgent launches it.
 auto-reload-config = true                   # Reload this file automatically after saving it.
 
 gaps.inner.horizontal = 10                  # Horizontal gap between tiled windows.
@@ -49,28 +49,28 @@ cmd-rightSquareBracket = 'workspace --wrap-around next' # Alternative next-works
 cmd-semicolon = 'workspace-back-and-forth'   # Return to the previously focused workspace.
 
 # Cmd+number switches directly to a workspace; the second command refreshes Sketchybar.
-cmd-1 = ['workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 1.
-cmd-2 = ['workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 2.
-cmd-3 = ['workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 3.
-cmd-4 = ['workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 4.
-cmd-5 = ['workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 5.
-cmd-6 = ['workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 6.
-cmd-7 = ['workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 7.
-cmd-8 = ['workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 8.
-cmd-9 = ['workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 9.
-cmd-0 = ['workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']  # Cmd+0 switches to workspace 10.
+cmd-1 = ['workspace 1', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 1.
+cmd-2 = ['workspace 2', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 2.
+cmd-3 = ['workspace 3', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 3.
+cmd-4 = ['workspace 4', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 4.
+cmd-5 = ['workspace 5', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 5.
+cmd-6 = ['workspace 6', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 6.
+cmd-7 = ['workspace 7', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 7.
+cmd-8 = ['workspace 8', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 8.
+cmd-9 = ['workspace 9', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Switch to workspace 9.
+cmd-0 = ['workspace 10', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']  # Cmd+0 switches to workspace 10.
 
 # Cmd+Shift+number moves the focused window to a workspace and follows it.
-cmd-shift-1 = ['move-node-to-workspace 1', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 1.
-cmd-shift-2 = ['move-node-to-workspace 2', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 2.
-cmd-shift-3 = ['move-node-to-workspace 3', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 3.
-cmd-shift-4 = ['move-node-to-workspace 4', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 4.
-cmd-shift-5 = ['move-node-to-workspace 5', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 5.
-cmd-shift-6 = ['move-node-to-workspace 6', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 6.
-cmd-shift-7 = ['move-node-to-workspace 7', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 7.
-cmd-shift-8 = ['move-node-to-workspace 8', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 8.
-cmd-shift-9 = ['move-node-to-workspace 9', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 9.
-cmd-shift-0 = ['move-node-to-workspace 10', 'exec-and-forget /run/current-system/sw/bin/sketchybar --trigger aerospace_workspace_change']  # Move window to workspace 10.
+cmd-shift-1 = ['move-node-to-workspace 1', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 1.
+cmd-shift-2 = ['move-node-to-workspace 2', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 2.
+cmd-shift-3 = ['move-node-to-workspace 3', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 3.
+cmd-shift-4 = ['move-node-to-workspace 4', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 4.
+cmd-shift-5 = ['move-node-to-workspace 5', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 5.
+cmd-shift-6 = ['move-node-to-workspace 6', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 6.
+cmd-shift-7 = ['move-node-to-workspace 7', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 7.
+cmd-shift-8 = ['move-node-to-workspace 8', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 8.
+cmd-shift-9 = ['move-node-to-workspace 9', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']   # Move window to workspace 9.
+cmd-shift-0 = ['move-node-to-workspace 10', 'exec-and-forget /Users/kumarmo2/.local/bin/sketchybar --trigger aerospace_workspace_change']  # Move window to workspace 10.
 
 # ---- layout / service mode ----
 cmd-slash = 'layout tiles horizontal vertical' # Toggle between horizontal and vertical tiled orientation.

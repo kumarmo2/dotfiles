@@ -1,6 +1,6 @@
 #!/bin/bash
 # Battery indicator for sketchybar
-SKETCHYBAR="${SKETCHYBAR:-/run/current-system/sw/bin/sketchybar}"
+SKETCHYBAR="${SKETCHYBAR:-$HOME/.local/bin/sketchybar}"
 
 PERCENTAGE=$(pmset -g batt 2>/dev/null | grep -Eo '[0-9]+%' | tr -d '%')
 CHARGING=$(pmset -g batt 2>/dev/null | grep 'AC Power' >/dev/null && echo "charging" || echo "")

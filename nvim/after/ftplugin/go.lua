@@ -13,6 +13,19 @@ vim.opt_local.errorformat = table.concat({
   '%f:%l: %m',
 }, ',')
 
+vim.api.nvim_create_autocmd('BufWritePost', {
+  group = vim.api.nvim_create_augroup('GoFmt' .. vim.api.nvim_get_current_buf(), { clear = true }),
+  buffer = 0,
+  callback = function()
+    local output = vim.fn.system({ 'gofmt', '-w', vim.api.nvim_buf_get_name(0) })
+    if vim.v.shell_error == 0 then
+      vim.cmd('checktime')
+    else
+      vim.notify('gofmt failed: ' .. output, vim.log.levels.ERROR)
+    end
+  end,
+})
+
 vim.api.nvim_buf_set_keymap(0, 'n', '<leader>bp', ':Make<CR>', { silent = true, noremap = true })
 
 vim.api.nvim_buf_create_user_command(0, 'Make', function()

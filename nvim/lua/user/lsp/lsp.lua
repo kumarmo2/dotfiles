@@ -117,7 +117,7 @@ local lsps = {
   { enabled = true, lsp = 'roslyn',        extension = '*.cs',                               opts = nil },
   { enabled = true, lsp = 'ts_ls',         extension = { "*.ts", "*.js", "*.jsx", "*.tsx" }, opts = nil },
   { enabled = true, lsp = 'tailwindcss',   extension = { "*.ts", "*.js", "*.jsx", "*.tsx" }, opts = nil },
-  { enabled = true, lsp = 'gopls',         extension = '*.go',                               opts = nil },
+  { enabled = true, lsp = 'gopls',         extension = '*.go',                               opts = { lsp_format = false } },
   { enabled = true, lsp = 'rust_analyzer', extension = '*.rs',                               opts = nil },
   {
     lsp = 'clangd',

@@ -12,8 +12,6 @@ hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd(terminal),
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd([[kitten quick-access-terminal tmux new-session -A -s kitty-quick -c "$HOME"]]),
   { description = "Toggle Kitty quick-access terminal" })
 hl.bind(mainMod .. " + o", hl.dsp.exec_cmd("obsidian"), { description = "Opens Obsidian" })
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(filemanager),
-  { description = "Opens your preferred filemanager ($filemanager)" })
 hl.bind(mainMod .. " + w", hl.dsp.window.close(), { description = "Closes (not kill) current window" })
 hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd([[loginctl terminate-user ""]]),
   { description = "Exits Hyprland by terminating the user sessions" })

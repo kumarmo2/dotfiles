@@ -18,7 +18,7 @@ local function find_tree_row(win, parts, suffix, parents, attempted)
       if depth < #parts then
         local parent = parents[depth]
         matches_parent[depth] = matches_parent[depth - 1] and
-          (entry == part .. parent.marker or (parent.marker == '@' and entry == part .. '@/'))
+            (entry == part .. parent.marker or (parent.marker == '@' and entry == part .. '@/'))
         if matches_parent[depth] and not attempted[depth]
             and not (expanded[parent.path] or expanded[parent.path .. '/']
               or expanded[parent.path .. parent.marker] or expanded[parent.path .. parent.marker .. '/']) then
@@ -45,7 +45,7 @@ local function reveal_in_tree(win, file)
   local parts = vim.split(relative, '/', { plain = true })
   local file_type = vim.fn.getftype(file)
   local suffix = ({ link = '@', socket = '=', fifo = '|' })[file_type]
-    or (file_type == 'file' and vim.fn.executable(file) == 1 and '*' or '')
+      or (file_type == 'file' and vim.fn.executable(file) == 1 and '*' or '')
   local parents, attempted = {}, {}
   local path = root
   for depth = 1, #parts - 1 do
@@ -80,8 +80,8 @@ local function toggle_tree(right)
   local buf = vim.api.nvim_get_current_buf()
   local file = vim.api.nvim_buf_get_name(buf)
   local reveal = vim.bo[buf].buftype == '' and vim.bo[buf].filetype ~= 'netrw'
-    and file ~= '' and not file:find('://', 1, true)
-    and vim.fs.relpath(vim.fn.getcwd(), file) ~= nil
+      and file ~= '' and not file:find('://', 1, true)
+      and vim.fs.relpath(vim.fn.getcwd(), file) ~= nil
   local previous_windows = vim.api.nvim_tabpage_list_wins(0)
 
   vim.cmd(right and 'Lexplore!' or 'Lexplore')

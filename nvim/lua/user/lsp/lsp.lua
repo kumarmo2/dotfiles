@@ -100,12 +100,12 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 
 --
-local capabilities = require('blink.cmp').get_lsp_capabilities()
--- vim.print(capabilities);
---
-vim.lsp.config('*', {
-  capabilities = capabilities,
-})
+-- local capabilities = require('blink.cmp').get_lsp_capabilities()
+-- -- vim.print(capabilities);
+-- --
+-- vim.lsp.config('*', {
+--   capabilities = capabilities,
+-- })
 
 -- Server definitions live in lsp/<name>.lua; keep enablement and formatting here.
 -- Roslyn's definition is supplied by roslyn.nvim on its runtime path.

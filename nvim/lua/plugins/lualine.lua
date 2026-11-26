@@ -19,13 +19,13 @@ return {
           lualine_x = {
             {
               function()
-                if vim.g.zig_building and vim.g.go_building then
-                  return 'Building Zig and Go..'
+                local building = {}
+                for _, language in ipairs({ 'Zig', 'Go', 'Rust' }) do
+                  if vim.g[language:lower() .. '_building'] then
+                    building[#building + 1] = language
+                  end
                 end
-                if vim.g.zig_building then
-                  return 'Building Zig..'
-                end
-                return vim.g.go_building and 'Building Go..' or ''
+                return #building > 0 and ('Building ' .. table.concat(building, ' and ') .. '..') or ''
               end,
             },
             {

@@ -79,6 +79,18 @@ vim.api.nvim_create_autocmd('LspAttach', {
     map_lsp_keymaps(bufnr, opts)
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
+    if client and client:supports_method('textDocument/completion', bufnr) then
+      vim.keymap.set('i', '<BS>', function()
+        -- Backspace closes the async LSP popup; request matches for the shorter prefix.
+        if vim.fn.pumvisible() == 1
+            and vim.bo[bufnr].omnifunc == 'v:lua.vim.lsp.omnifunc'
+            and vim.fn.complete_info({ 'mode' }).mode == 'eval' then
+          return '<BS><C-x><C-o>'
+        end
+        return '<BS>'
+      end, { buffer = bufnr, expr = true, desc = 'Refresh LSP completion after Backspace' })
+    end
+
     -- The following two autocommands are used to highlight references of the
     -- word under your cursor when your cursor rests there for a little while.
     --    See `:help CursorHold` for information about when this is executed

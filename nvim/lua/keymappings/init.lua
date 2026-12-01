@@ -28,6 +28,15 @@ setKeyMap('n', '<C-j>', '<C-w>j', opts)
 setKeyMap('n', '<C-k>', '<C-w>k', opts)
 setKeyMap('n', '<C-l>', '<C-w>l', opts)
 
+-- Navigate native completion menus; preserve Insert-mode defaults otherwise.
+vim.keymap.set('i', '<C-j>', function()
+  return vim.fn.pumvisible() == 1 and '<C-n>' or '<C-j>'
+end, { expr = true, desc = 'Next completion' })
+
+vim.keymap.set('i', '<C-k>', function()
+  return vim.fn.pumvisible() == 1 and '<C-p>' or '<C-k>'
+end, { expr = true, desc = 'Previous completion' })
+
 -- tabs management
 setKeyMap('n', '<leader>tn', ':tabnext<CR>', opts)
 setKeyMap('n', '<leader>tp', ':tabprevious<CR>', opts)

@@ -7,7 +7,7 @@ vim.o.incsearch = true
 vim.o.showmode = false -- statusline/plugin shows it
 vim.o.visualbell = true
 vim.o.wrap = true
-vim.opt.completeopt = { 'menu', 'menuone', 'noselect' }
+vim.opt.completeopt = { 'menu', 'menuone', 'noselect', 'fuzzy' }
 -- indentation behavior
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4

@@ -68,7 +68,19 @@ local map_lsp_keymaps = function(bufnr, opts)
   vim.api.nvim_buf_set_keymap(bufnr, 'n', '<leader>q', '<cmd>lua vim.diagnostic.setloclist()<CR>', opts)
 end
 
-vim.diagnostic.config({ virtual_lines = true }) -- in 0.11, by default diagnostics are not shown.
+vim.diagnostic.config({
+  virtual_lines = false,
+  virtual_text = false,
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = 'E',
+      [vim.diagnostic.severity.WARN] = 'W',
+      [vim.diagnostic.severity.INFO] = 'I',
+      [vim.diagnostic.severity.HINT] = 'H',
+    },
+  },
+  underline = true
+}) -- in 0.11, by default diagnostics are not shown.
 -- that is we need this option.
 
 vim.api.nvim_create_autocmd('LspAttach', {

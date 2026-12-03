@@ -18,22 +18,18 @@ vim.api.nvim_create_autocmd('BufWritePost', {
   group = vim.api.nvim_create_augroup('RustFmt' .. vim.api.nvim_get_current_buf(), { clear = true }),
   buffer = 0,
   callback = function(event)
-    local root = project_root(event.buf)
-    if not root then
-      vim.notify('cargo fmt skipped: no Cargo.toml found', vim.log.levels.WARN)
-      return
-    end
-    -- Cargo fmt can touch other files. Never format stale on-disk versions
-    -- while another Rust buffer contains unsaved edits (including workspace members).
+    local file = vim.api.nvim_buf_get_name(event.buf)
+    -- Rustfmt can follow module declarations and touch other files. Never format
+    -- stale on-disk versions while another Rust buffer contains unsaved edits.
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
       if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].modified
           and vim.bo[buf].filetype == 'rust' then
-        vim.notify('cargo fmt skipped: save other Rust buffers first', vim.log.levels.WARN)
+        vim.notify('rustfmt skipped: save other Rust buffers first', vim.log.levels.WARN)
         return
       end
     end
     local ok, result = pcall(function()
-      return vim.system({ 'cargo', 'fmt' }, { cwd = root, text = true }):wait()
+      return vim.system({ 'rustfmt', file }, { cwd = vim.fs.dirname(file), text = true }):wait()
     end)
     if ok and result.code == 0 then
       -- Reload changed files, but never discard unsaved buffer contents.
@@ -45,7 +41,7 @@ vim.api.nvim_create_autocmd('BufWritePost', {
       end
     else
       local message = ok and (result.stderr or result.stdout or '') or tostring(result)
-      vim.notify('cargo fmt failed: ' .. message, vim.log.levels.ERROR)
+      vim.notify('rustfmt failed: ' .. message, vim.log.levels.ERROR)
     end
   end,
 })

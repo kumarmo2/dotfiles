@@ -32,8 +32,24 @@ return { {
 
     sources = {
       default = { 'lsp', 'path', 'buffer' },
+      providers = {
+        lsp = { fallbacks = {} },
+      },
     },
-    fuzzy = { implementation = "prefer_rust_with_warning" }
+    fuzzy = {
+      implementation = 'prefer_rust_with_warning',
+      sorts = {
+        function(a, b)
+          local a_lsp = a.source_id == 'lsp'
+          local b_lsp = b.source_id == 'lsp'
+          if a_lsp ~= b_lsp then
+            return a_lsp
+          end
+        end,
+        'score',
+        'sort_text',
+      },
+    }
   },
   opts_extend = { "sources.default" }
 } }

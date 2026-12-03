@@ -172,7 +172,7 @@ hl.window_rule({
   match = {
     title = "^(danmufloat|termfloat)$",
   },
-  rounding = 5,
+  rounding = 0,
 })
 
 hl.window_rule({

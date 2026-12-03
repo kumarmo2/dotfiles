@@ -16,8 +16,8 @@ hl.config({
     gaps_out = 5,
     border_size = 3,
     col = {
-      active_border = cachylgreen,
-      inactive_border = cachymblue,
+      active_border = "rgb(fe8019)", -- Gruvbox orange
+      inactive_border = "rgb(504945)", -- Gruvbox dark gray
     },
     layout = "dwindle", -- master|dwindle
     -- https://wiki.hyprland.org/0.45.0/Configuring/Variables/#snap

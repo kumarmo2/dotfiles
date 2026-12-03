@@ -12,7 +12,7 @@ require("config.colors")
 hl.config({
     decoration = {
         active_opacity = 1,
-        rounding = 4,
+        rounding = 0,
         -- https://wiki.hyprland.org/0.45.0/Configuring/Variables/#blur
         blur = {
             enabled = false, -- Avoid border flicker during partial redraws.

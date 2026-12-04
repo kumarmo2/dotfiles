@@ -63,6 +63,8 @@ hl.bind("XF86AudioMute",
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { description = "Toggles play/pause" })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { description = "Next track" })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { description = "Previous track" })
+hl.bind("CTRL + SHIFT + S", hl.dsp.exec_cmd("~/dotfiles/bin/screenshot.sh --save-region"),
+  { description = "Save selected screen area to Pictures" })
 hl.bind("Print", hl.dsp.exec_cmd("~/dotfiles/bin/screenshot.sh"), { description = "Take Screenshot" })
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/dotfiles/bin/screenshot.sh"),
   { description = "Screen capture selection" })

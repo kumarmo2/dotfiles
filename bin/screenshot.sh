@@ -1,5 +1,18 @@
 #!/bin/bash
 
+if [[ "$1" == "--save-region" ]]; then
+  mkdir -p "$HOME/Pictures" || exit 1
+  region=$(slurp) || exit 0
+  output="$HOME/Pictures/screenshot-$(date +'%Y-%m-%d_%H-%M-%S-%N').png"
+  if grim -g "$region" "$output"; then
+    notify-send "Screenshot saved" "$output"
+  else
+    notify-send -u critical "Screenshot failed" "Could not save screenshot"
+    exit 1
+  fi
+  exit 0
+fi
+
 [[ -f ~/.config/user-dirs.dirs ]] && source ~/.config/user-dirs.dirs
 OUTPUT_DIR="${OMARCHY_SCREENSHOT_DIR:-${XDG_PICTURES_DIR:-$HOME/Pictures}}"
 
